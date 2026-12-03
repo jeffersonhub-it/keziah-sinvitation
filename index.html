@@ -1421,6 +1421,20 @@ footer{font-family:var(--sans);font-size:.56rem;letter-spacing:.3em;color:var(--
   .gallery-item,.gallery-item:nth-child(even){aspect-ratio:1/1}
   .gallery .section-sub{font-size:.92rem;margin-bottom:10px}
 }
+
+/* ---------- HERO FRAME: show the whole video (no arch crop) in a refined gold frame ---------- */
+.hero .poster-frame{
+  width:auto; max-width:92vw; margin-inline:auto; padding:10px 10px 14px; border-radius:30px;
+  border:3px solid transparent;
+  background:linear-gradient(180deg,#FFFEFB,#F8EFDD) padding-box, linear-gradient(135deg,#F6E7BC,#B8914F 35%,#F1DDA8 60%,#A9803F) border-box;
+  box-shadow:0 0 0 1px rgba(255,255,255,.7), 0 40px 80px -28px rgba(110,76,40,.6), 0 0 60px -10px rgba(255,214,140,.45);
+}
+.hero .poster-frame .video-wrap{
+  width:auto; height:min(66svh, 150vw); max-height:none !important; aspect-ratio:9/16; margin-inline:auto;
+  border-radius:20px; background:#FAF3E6;
+}
+.hero .poster-frame .video-wrap video{ object-fit:contain; }
+.hero .poster-frame .video-caption{ text-align:center; padding-top:12px; }
 </style>
 <style id="cinematic-layer">
 /* ==========================================================================
