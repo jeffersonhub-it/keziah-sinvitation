@@ -1846,7 +1846,20 @@ body.mk-on #location .loc-grid > .detail-card.cr.is-in[data-rv="right"]{ animati
 @media (max-width:600px){
   body.mk-on #location .loc-grid > .detail-card.cr.is-in, body.mk-on #location .loc-grid > .detail-card.cr.is-in[data-rv="right"]{ animation-name:mkCardUp; transform-origin:50% 100%; }
 }
-.loc-grid > .detail-card{ position:relative; }
+.loc-grid > .detail-card{ position:relative; display:flex; flex-direction:column; }
+/* equal-height cards: address grows, Get Directions always sits at the same line at the bottom */
+.loc-grid > .detail-card > .detail-row{ flex:1 1 auto; }
+.loc-grid > .detail-card > .map-btn{ margin-top:auto !important; align-self:stretch; min-height:52px; box-sizing:border-box; }
+.loc-grid > .detail-card > .detail-row + .map-btn{ margin-top:18px !important; }
+/* photo medallion sitting right on the card's top border (upload in ?edit > Photos) */
+.loc-grid.has-photo{ padding-top:46px; }
+.loc-grid > .detail-card > .loc-photo{ position:absolute !important; top:0; left:50%; width:92px; height:92px; margin:0;
+  transform:translate(-50%,-50%); border-radius:50%; overflow:hidden; z-index:3 !important;
+  border:3px solid #fffaf0; box-shadow:0 0 0 1.5px #C9A76A, 0 8px 20px rgba(80,60,30,.22); background:#f4ead4; }
+.loc-grid > .detail-card > .loc-photo[hidden]{ display:none; }
+.loc-grid > .detail-card > .loc-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.loc-grid > .detail-card.has-photo{ padding-top:clamp(52px,12vw,64px); }
+
 .mk-map{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; border-radius:var(--radius-md,26px); opacity:.6; }
 .loc-grid > .detail-card > *:not(.mk-map){ position:relative; z-index:1; }
 .mk-map .g{ stroke:rgba(199,154,75,.22); stroke-width:.6; fill:none; }
@@ -2373,6 +2386,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
     <h2 class="section-title">Location</h2>
     <div class="loc-grid">
       <div class="detail-card">
+        <div class="loc-photo" data-loc="church" hidden><img alt="" loading="lazy"></div>
         <div class="loc-label">Ceremony</div>
         <div class="detail-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9l9-6 9 6v11a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
@@ -2384,6 +2398,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
         </a>
       </div>
       <div class="detail-card">
+        <div class="loc-photo" data-loc="reception" hidden><img alt="" loading="lazy"></div>
         <div class="loc-label">Reception</div>
         <div class="detail-row">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21c4-4 7-7.5 7-11a7 7 0 10-14 0c0 3.5 3 7 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
@@ -3855,6 +3870,11 @@ function applyImage(k){
   } else if (/^gallery[1-8]$/.test(k)){
     const n = +k.slice(7);
     setPhoto(document.querySelector('#galleryGrid .gallery-item:nth-child(' + n + ') img'), src, 'photo' + n + '.jpg');
+  } else if (k === 'loc_church' || k === 'loc_reception'){
+    const box = document.querySelector('.loc-photo[data-loc="' + k.slice(4) + '"]');
+    if (box){ const im = box.querySelector('img'); if (src){ im.src = src; box.hidden = false; } else { im.removeAttribute('src'); box.hidden = true; }
+      box.parentElement.classList.toggle('has-photo', !!src); }
+    const g = document.querySelector('.loc-grid'); if (g) g.classList.toggle('has-photo', !!document.querySelector('.loc-photo:not([hidden])'));
   } else if (k.startsWith('gift_')){
     const i = brandList().findIndex(b => 'gift_' + b.id === k);
     if (i >= 0 && window.__setGiftLogo) window.__setGiftLogo(i, src);
@@ -3942,8 +3962,8 @@ if (new URLSearchParams(location.search).has('edit')) {
     };
     img.src = url;
   }); }
-  const SIZE = { hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000] };
-  const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('gift_') ? 'gift' : k] || [1200, 380000];
+  const SIZE = { hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000], loc: [700, 160000] };
+  const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('gift_') ? 'gift' : k.startsWith('loc_') ? 'loc' : k] || [1200, 380000];
 
   async function saveImg(k, dataUrl){
     imgs[k] = dataUrl; applyImage(k); refresh();
@@ -4025,6 +4045,8 @@ if (new URLSearchParams(location.search).has('edit')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Main page / Cover' }), photoRow('hero', 'Cover picture (papalit sa video)'));
     wrap.append(h('div', { class: 'ed-note', text: 'Kapag may cover picture, ito ang lalabas sa main page imbes na video. Pindutin ang ✕ para ibalik ang video.' }));
     wrap.append(h('div', { class: 'ed-group', text: 'Baby photo (Countdown page)' }), photoRow('baby', 'Larawan ni Keziah'));
+    wrap.append(h('div', { class: 'ed-group', text: 'Location photos (nasa border ng card)' }), photoRow('loc_church', 'Ceremony — picture ng simbahan'), photoRow('loc_reception', 'Reception — picture ng venue'));
+    wrap.append(h('div', { class: 'ed-note', text: 'Lalabas ang picture sa mismong taas na border ng Location card. Pindutin ang ✕ para tanggalin.' }));
     wrap.append(h('div', { class: 'ed-group', text: 'Gallery' }));
     for (let i = 1; i <= 8; i++){ const r = photoRow('gallery' + i, 'Gallery photo ' + i); const eye = galleryHideBtn(i); eye.classList.add('ed-eye'); r.append(eye); wrap.append(r); }
     wrap.append(h('div', { class: 'ed-note', text: '🙈 hides a photo slot on the page (press Save). The gallery has 8 slots.' }));
