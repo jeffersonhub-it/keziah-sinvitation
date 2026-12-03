@@ -61,6 +61,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Keziah's Christening</title>
+<meta name="description" content="You're invited to Keziah's Christening — December 20, 2026, 1:00 PM, Las Piñas City. Open your invitation and RSVP.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Keziah's Christening — You're Invited">
+<meta property="og:description" content="December 20, 2026 · 1:00 PM · Las Piñas City. Open your invitation and RSVP.">
+<!-- TODO: once the site URL is final, make og:image absolute, e.g. https://USERNAME.github.io/REPO/og-image.jpg and add <meta property="og:url" content="..."> -->
+<meta property="og:image" content="og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23B8914F'/%3E%3Cpath transform='translate(3.6 3.4) scale(.7)' d='M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.2 4.5 2.7C12 6.2 13.5 5 15.5 5 19 5 21.5 8.5 20.5 12.5 18 16.65 12 21 12 21z' fill='%23FBF8F1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
@@ -1929,6 +1940,18 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
 }
 </style>
 
+<style id="phase0-fixes">
+/* Phase 0: prevent iOS Safari auto-zoom when focusing form fields (needs >= 16px) */
+.field input, .field select, .field textarea, .rsvp-form input, .rsvp-form select, .rsvp-form textarea{ font-size:16px !important; }
+</style>
+<style id="phase1-auth">
+/* Phase 1: Edit Mode login box (only ever created with ?edit) */
+#bgEditLogin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20001;width:min(92vw,340px);padding:18px;border-radius:16px;background:#fffdf8;border:1px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;font-family:var(--sans)}
+#bgEditLogin h4{margin:0;font-family:var(--display);font-size:1.1rem}
+#bgEditLogin input{font-size:16px;padding:10px 12px;border:1px solid #E3D5BC;border-radius:10px;background:#fff}
+#bgEditLogin button{font:inherit;padding:9px;border:1px solid var(--gold);border-radius:8px;background:#fff;cursor:pointer}
+#bgEditLogin .ed-save{background:var(--gold);color:#fff;font-weight:600}
+</style>
 </head>
 <body class="gate-locked">
 
@@ -1987,14 +2010,14 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
         </div>
       </div>
     </button>
-    <span class="envelope-hint">Tap the envelope 💌</span>
+    <span class="envelope-hint">Tap the envelope</span>
   </div>
   <i class="cg-flare" aria-hidden="true"></i><i class="cg-streak" aria-hidden="true"></i>
 </div>
 
 <!-- ========== Floating lullaby player: small 🎵 Play/Pause toggle ========== -->
 <button type="button" class="music-toggle" id="musicToggle" aria-label="Play lullaby music" aria-pressed="false">
-  <span aria-hidden="true">🎵</span>
+  <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="p3-slash" d="M3 3l18 18"/></svg></span>
 </button>
 
 <!-- ========== Live visitor counter: realtime presence via Firebase Firestore ========== -->
@@ -2092,6 +2115,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
         playsinline
         webkit-playsinline
         preload="auto"
+        poster="hero-poster.jpg"
         aria-label="Video invitation for Keziah's Christening, December 20 2026, 1:00 PM, Las Piñas City">
         <source src="hero-video.mp4" type="video/mp4">
       </video>
@@ -2314,6 +2338,18 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
         </a>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ========================= GOOD TO KNOW (FAQ) — filled from the page's own details; see Phase 4 script ========================= -->
+<section class="faq" id="faq" hidden>
+  <div class="container">
+    <div class="eyebrow-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></svg>
+      <span>A few answers</span>
+    </div>
+    <h2 class="section-title">Good to know</h2>
+    <div class="p4-faq" id="faqList"></div>
   </div>
 </section>
 
@@ -2750,7 +2786,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
         </div>
         <div class="gift-name">${escHtml(brand.name)}</div>
         <button type="button" class="gift-toggle-btn" aria-expanded="false" aria-controls="giftItems-${i}">
-          <span class="label">View Gift Ideas 🎁</span><span class="chev">▾</span>
+          <span class="label">View Gift Ideas</span><span class="chev">▾</span>
         </button>
         <div class="gift-items" id="giftItems-${i}">
           <div class="gift-items-inner">
@@ -2765,7 +2801,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
       btn.addEventListener('click', () => {
         const open = panel.classList.toggle('open');
         btn.setAttribute('aria-expanded', String(open));
-        label.textContent = open ? 'Hide Gift Ideas' : 'View Gift Ideas 🎁';
+        label.textContent = open ? 'Hide Gift Ideas' : 'View Gift Ideas';
       });
 
       giftGrid.appendChild(card);
@@ -2818,7 +2854,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
 
   /* ---------------- Live countdown ---------------- */
   // COUNTDOWN TARGET — set to the christening date & time shown on the poster.
-  let countdownTarget = new Date('2026-12-20T13:00:00');
+  let countdownTarget = new Date('2026-12-20T13:00:00+08:00');
 
   const cdDays = document.getElementById('cdDays');
   const cdHours = document.getElementById('cdHours');
@@ -2851,7 +2887,10 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
   countdownInterval = setInterval(tickCountdown, 1000);
   // used by edit mode (and the saved content) to change the date/time live
   window.__setCountdown = function(str){
-    const d = new Date(str);
+    // Treat any date without an explicit timezone as Philippine Time (UTC+8), so guests
+    // abroad count down to the real ceremony moment. (Edit Mode's date field has no timezone.)
+    const s = String(str);
+    const d = new Date(/([zZ]|[+-]\d\d:?\d\d)$/.test(s) ? s : s + '+08:00');
     if (isNaN(d)) return;
     countdownTarget = d;
     cdGrid.style.display = '';
@@ -2886,58 +2925,13 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
 </script>
 
 <!-- ========== Live hearts + visitor counter + guestbook: realtime via Firebase Firestore ==========
-     Firestore security rules needed (Console → Firestore Database → Rules):
-
-     rules_version = '2';
-     service cloud.firestore {
-       match /databases/{database}/documents {
-         match /liveReactions/{docId} {
-           allow read: if true;
-           allow write: if request.resource.data.count is int;
-         }
-         match /presence/{sessionId} {
-           allow read: if true;
-           allow write: if request.resource.data.lastSeen is timestamp;
-           allow delete: if true;
-         }
-         match /rsvp/{entryId} {
-           allow read: if true;
-           allow create: if request.resource.data.name is string
-                         && request.resource.data.name.size() <= 80
-                         && request.resource.data.attending in ['yes', 'no']
-                         && request.resource.data.guests is number;
-           allow update, delete: if false;
-         }
-         match /guestbook/{entryId} {
-           allow read: if true;
-           allow create: if request.resource.data.name is string
-                         && request.resource.data.message is string
-                         && request.resource.data.name.size() <= 60
-                         && request.resource.data.message.size() <= 300;
-           allow update, delete: if false;
-         }
-         match /sponsorRSVP/{slug} {
-           allow read: if true;
-           // Document ID is a slug of the sponsor's name, so the very first
-           // response "claims" that ID. Because only CREATE is allowed (never
-           // update/delete), a second attempt to write the same slug is
-           // rejected by Firestore itself — this is what actually prevents
-           // duplicate submissions, not just the client-side UI.
-           allow create: if request.resource.data.name is string
-                         && request.resource.data.role in ['Ninong', 'Ninang']
-                         && request.resource.data.church in ['yes', 'no']
-                         && request.resource.data.reception in ['yes', 'no'];
-           allow update, delete: if false;
-         }
-       }
-     }
--->
+     The security rules live in firestore.rules (publish them in Console > Firestore Database > Rules). -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
   import {
     getFirestore, doc, onSnapshot, setDoc, increment,
-    collection, deleteDoc, serverTimestamp,
-    addDoc, query, orderBy, limit
+    collection, serverTimestamp,
+    addDoc, query, orderBy, limit, where, getCountFromServer, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -3057,67 +3051,36 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
     });
   }
 
-  /* ---------------- Live visitor counter (realtime presence) ----------------
-     Each open tab writes its own "presence/{sessionId}" doc and refreshes it
-     every 15s. A session counts as "viewing now" if its heartbeat is younger
-     than STALE_MS — this way a closed/crashed tab quietly drops out of the
-     count even if its own cleanup never runs. */
+  /* ---------------- Live visitor counter ("viewing now") ----------------
+     Each open tab writes one tiny "presence/{sessionId}" doc every 25s. Instead of
+     subscribing to the whole collection (which bills every visitor a read for every
+     other visitor's heartbeat), each tab asks Firestore for a COUNT of recent
+     heartbeats every 30s: one cheap aggregation read no matter how many guests are
+     online. Old/closed sessions simply age out of the count after STALE_MS. */
   const visitorCountEl = document.getElementById('visitorCount');
   if (visitorCountEl) {
-    const HEARTBEAT_MS = 15000;
-    const STALE_MS = 40000;
+    const HEARTBEAT_MS = 25000, POLL_MS = 30000, STALE_MS = 90000;
     const sessionId = (crypto.randomUUID ? crypto.randomUUID() : 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2));
     const presenceCol = collection(db, 'presence');
     const myPresenceRef = doc(presenceCol, sessionId);
-    const knownSessions = new Map(); // id -> last-seen epoch ms
-
-    function renderVisitorCount(){
-      const now = Date.now();
-      let n = 0;
-      knownSessions.forEach((lastSeenMs) => { if (now - lastSeenMs < STALE_MS) n++; });
-      // Always count this tab itself, even before the first snapshot lands.
-      visitorCountEl.textContent = String(Math.max(n, 1));
-    }
 
     async function beat(){
-      try {
-        await setDoc(myPresenceRef, { lastSeen: serverTimestamp() }, { merge: true });
-      } catch (err) {
-        console.warn('Presence heartbeat failed:', err);
-      }
+      try { await setDoc(myPresenceRef, { lastSeen: serverTimestamp() }, { merge: true }); }
+      catch (err) { console.warn('Presence heartbeat failed:', err); }
     }
-
-    beat();
+    async function refreshCount(){
+      if (document.hidden) return;
+      try {
+        const cutoff = Timestamp.fromMillis(Date.now() - STALE_MS);
+        const snap = await getCountFromServer(query(presenceCol, where('lastSeen', '>', cutoff)));
+        visitorCountEl.textContent = String(Math.max(snap.data().count, 1));   // always count this tab
+      } catch (err) { console.warn('Presence count failed:', err); }
+    }
+    beat().then(refreshCount);
     setInterval(() => { if (!document.hidden) beat(); }, HEARTBEAT_MS);   // no writes from background tabs
-    setInterval(() => {
-      const now = Date.now();
-      knownSessions.forEach((ms, id) => { if (now - ms > STALE_MS * 6) knownSessions.delete(id); });   // keep the map small
-      if (!document.hidden) renderVisitorCount();
-    }, 5000); // let stale sessions age out even with no new snapshot
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
-    window.addEventListener('pageshow', (e) => { if (e.persisted) beat(); });   // restored from back/forward cache
-
-    onSnapshot(presenceCol, (snap) => {
-      snap.docChanges().forEach((change) => {
-        if (change.type === 'removed') {
-          knownSessions.delete(change.doc.id);
-          return;
-        }
-        const data = change.doc.data();
-        const ms = (data && data.lastSeen && typeof data.lastSeen.toMillis === 'function')
-          ? data.lastSeen.toMillis()
-          : Date.now();
-        knownSessions.set(change.doc.id, ms);
-      });
-      renderVisitorCount();
-    }, (err) => {
-      console.warn('Presence listener error:', err);
-    });
-
-    // Best-effort cleanup so the count drops promptly on a normal close/navigate away.
-    const cleanup = () => { deleteDoc(myPresenceRef).catch(() => {}); };
-    window.addEventListener('pagehide', cleanup);
-    window.addEventListener('beforeunload', cleanup);
+    setInterval(refreshCount, POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { beat(); refreshCount(); } });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { beat(); refreshCount(); } });
   }
 
   /* ---------------- Main RSVP form (saved to Firestore, collection "rsvp") ---------------- */
@@ -3145,7 +3108,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
       try {
         await addDoc(rsvpCol, {
           name,
-          guests: Number(guests),
+          guests: attending === 'yes' ? Number(guests) : 0,
           attending,
           createdAt: serverTimestamp()
         });
@@ -3260,7 +3223,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
         await addDoc(gbCol, { name: name.slice(0, 60), message: message.slice(0, 300), createdAt: serverTimestamp() });
         lastPostAt = Date.now();
         guestbookForm.reset();
-        say('Thank you! Your message has been posted. 💛');
+        say('Thank you! Your message has been posted.');
         setTimeout(() => say(''), 5000);
       } catch (err) {
         console.warn('Failed to post guestbook message:', err);
@@ -3434,14 +3397,13 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
    section backgrounds. Saved to Firestore so every guest sees it.
      collection "siteBackgrounds"  -> section backgrounds
      collection "siteContent"      -> doc "main" (texts + lists), docs "img_<key>" (photos)
-   Change EDIT_PASS below to your own passcode. */
+   Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-const EDIT_PASS = 'Kz15LQHGN7';
 const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['gallery','Gallery','gallery'],['details','Event Details','details'],['location','Location','location'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['rsvp','RSVP','rsvp'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
-const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s);
+const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
 const cleanData = (d) => {          // never trust stored content: coerce to the shapes the page expects
   const o = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
   const t = {}; if (o.t && typeof o.t === 'object' && !Array.isArray(o.t)) for (const k in o.t) if (typeof o.t[k] === 'string') t[k] = o.t[k].slice(0, 2000);
@@ -3565,6 +3527,13 @@ if (db){
 
 /* ------------------------------ editor (only with ?edit) ------------------------------ */
 if (new URLSearchParams(location.search).has('edit')) {
+  // Auth is only loaded for the editor, so guests never download it.
+  let authApi = null, auth = null, authUser = null;
+  try {
+    authApi = await import("https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js");
+    auth = authApi.getAuth(getApp());
+    authApi.onAuthStateChanged(auth, u => { authUser = u; updateAuthUI(); });
+  } catch (e) { console.warn('Login not available:', e); }
   const h = (tag, props, ...kids) => {
     const e = document.createElement(tag);
     if (props) for (const [k, v] of Object.entries(props)){
@@ -3580,7 +3549,8 @@ if (new URLSearchParams(location.search).has('edit')) {
   const body = h('div');
   const status = h('div', { class: 'st' });
   const saveBtn = h('button', { type: 'button', class: 'ed-save', text: '💾 I-save ang mga pagbabago' });
-  const foot = h('div', { class: 'ed-foot' }, saveBtn, status);
+  const outBtn = h('button', { type: 'button', text: 'Mag-logout', onclick: () => authApi && authApi.signOut(auth) });
+  const foot = h('div', { class: 'ed-foot' }, saveBtn, status, outBtn);
   panel.append(h('h4', { text: 'Edit ang buong invitation' }), h('div', { text: 'Photos at backgrounds: auto-save. Texts, ninong/ninang at gifts: pindutin ang I-save.' }), tabsBar, body, foot);
   document.body.append(fab, panel);
   const say = t => status.textContent = t;
@@ -3614,7 +3584,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   async function saveImg(k, dataUrl){
     imgs[k] = dataUrl; applyImage(k); refresh();
     try { await setDoc(doc(db, 'siteContent', 'img_' + k), { img: dataUrl || null, updatedAt: serverTimestamp() }); say('Na-save ✓ — makikita na ito ng lahat ng bisita.'); }
-    catch(e){ say('Naka-preview lang sa device mo. Hindi na-save online — i-update ang Firestore rules (tingnan ang EDIT-MODE.md).'); console.warn(e); }
+    catch(e){ say('Naka-preview lang sa device mo. Hindi na-save online — mag-login muli o i-check ang Firestore rules (tingnan ang EDIT-MODE.md).'); console.warn(e); }
   }
   function photoRow(k, label){
     const on = safeImg(imgs[k]);
@@ -3636,7 +3606,7 @@ if (new URLSearchParams(location.search).has('edit')) {
       dirty = false; saveBtn.classList.remove('dirty');
       try { localStorage.setItem('kz_content_v2', JSON.stringify(data)); } catch(e){}
       say('Na-save ✓ — makikita na ito ng lahat ng bisita.');
-    } catch(e){ say('Hindi na-save online — i-update ang Firestore rules (tingnan ang EDIT-MODE.md). Naka-preview lang sa device mo.'); console.warn(e); }
+    } catch(e){ say('Hindi na-save online — mag-login muli o i-check ang Firestore rules (tingnan ang EDIT-MODE.md). Naka-preview lang sa device mo.'); console.warn(e); }
   }
   saveBtn.onclick = saveMain;
 
@@ -3752,7 +3722,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   async function saveBg(id, d){
     cache[id] = d; applyBg(id, d); refresh();
     try { await setDoc(doc(db, 'siteBackgrounds', id), { img: d.img || null, fit: d.fit || 'fill', color: d.color || null, updatedAt: serverTimestamp() }); say('Na-save ✓ — makikita na ito ng lahat ng bisita.'); }
-    catch(e){ say('Naka-preview lang sa device mo. Hindi na-save online — i-update ang Firestore rules (tingnan ang EDIT-MODE.md).'); console.warn(e); }
+    catch(e){ say('Naka-preview lang sa device mo. Hindi na-save online — mag-login muli o i-check ang Firestore rules (tingnan ang EDIT-MODE.md).'); console.warn(e); }
   }
   function renderBgTab(){
     const wrap = h('div', null, h('div', { class: 'ed-note', text: 'Background ng bawat section. Fill = pupunuin ang section; Fit height = buong taas ng image.' }));
@@ -3789,11 +3759,31 @@ if (new URLSearchParams(location.search).has('edit')) {
   window.__edRefresh = () => { if (!typing()) refresh(); };
   refresh();
 
-  let unlocked = false;
+  function updateAuthUI(){
+    try { outBtn.style.display = authUser ? '' : 'none'; if (!authUser && panel.style.display === 'block') setOpen(false); } catch (e) {}
+  }
+  function askLogin(){ return new Promise(resolve => {
+    if (!auth){ alert('Hindi ma-load ang login. Check ang internet at i-refresh ang page.'); return resolve(false); }
+    const em = h('input', { type: 'email', placeholder: 'Email', autocomplete: 'username' });
+    const pw = h('input', { type: 'password', placeholder: 'Password', autocomplete: 'current-password' });
+    const msg = h('div', { class: 'st' });
+    const go = h('button', { type: 'button', class: 'ed-save', text: 'Mag-login' });
+    const cancel = h('button', { type: 'button', text: 'Cancel' });
+    const box = h('div', { id: 'bgEditLogin', role: 'dialog', 'aria-label': 'Edit login' }, h('h4', { text: 'Edit login' }), em, pw, msg, go, cancel);
+    const close = ok => { box.remove(); resolve(ok); };
+    const submit = async () => {
+      go.disabled = true; msg.textContent = 'Naglo-login…';
+      try { await authApi.signInWithEmailAndPassword(auth, em.value.trim(), pw.value); close(true); }
+      catch (e) { msg.textContent = 'Mali ang email o password.'; go.disabled = false; }
+    };
+    go.onclick = submit; cancel.onclick = () => close(false);
+    pw.onkeydown = e => { if (e.key === 'Enter') submit(); };
+    document.body.append(box); em.focus();
+  }); }
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Edit invitation'); fab.setAttribute('aria-expanded', 'false');
   const setOpen = (open) => { panel.style.display = open ? 'block' : 'none'; fab.setAttribute('aria-expanded', String(open)); };
-  fab.onclick = () => {
-    if (!unlocked){ if (prompt('Edit passcode:') !== EDIT_PASS) return; unlocked = true; }
+  fab.onclick = async () => {
+    if (!authUser){ if (!(await askLogin())) return; }
     setOpen(panel.style.display !== 'block');
   };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.style.display === 'block'){ setOpen(false); fab.focus(); } });
@@ -4376,6 +4366,440 @@ if (new URLSearchParams(location.search).has('edit')) {
   if(b) b.addEventListener('click', go);
   v.addEventListener('canplay', go, {once:true});
 })();
+</script>
+
+<style id="p3-style">
+/* ===== Phase 3 polish: gold foil, gate title reveal, timeline, lightbox, SVG music icon ===== */
+:root{ --p3-foil:linear-gradient(100deg,#8A6A2D 0%,#B8914F 28%,#F0DDA6 46%,#C9A257 60%,#8A6A2D 100%); }
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .entry-gate-title,.section-title,#countdown .cd-box .num{
+    background-image:var(--p3-foil); background-size:220% 100%; background-position:0 0;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; text-shadow:none !important;   /* keep `color` intact: other layers' gradients use currentColor */
+  }
+  h2.section-title.cr.is-in{ background-image:var(--p3-foil); background-size:220% 100%; }
+  body.mk-on #countdown .cd-box .num{ text-shadow:none !important; }
+  /* the one orchestrated moment: title is written in left-to-right, then a single light sweep */
+  .entry-gate-title{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%); mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%);
+    -webkit-mask-size:260% 100%; mask-size:260% 100%; -webkit-mask-position:100% 0; mask-position:100% 0;
+    animation:p3Write 1.7s cubic-bezier(.3,.6,.2,1) .2s forwards, p3Sheen 2.2s ease-in-out 1.6s 1 forwards;
+  }
+}
+@keyframes p3Write{ to{ -webkit-mask-position:0 0; mask-position:0 0; } }
+@keyframes p3Sheen{ from{ background-position:0 0; } to{ background-position:100% 0; } }
+@media (prefers-reduced-motion:reduce){ .entry-gate-title{ animation:none; -webkit-mask-image:none; mask-image:none; } }
+
+/* music button: SVG icon, slashed when paused */
+.music-toggle{ color:var(--gold-text,#8A6A2D); }
+.music-toggle span{ filter:none !important; display:flex; }
+.music-toggle svg{ width:22px; height:22px; }
+.music-toggle .p3-slash{ opacity:0; transition:opacity .25s ease; }
+.music-toggle:not(.is-playing) .p3-slash{ opacity:1; }
+.music-toggle:focus-visible{ outline:2px solid var(--gold-text,#8A6A2D); outline-offset:3px; }
+
+/* details: ceremony -> reception timeline + dress-code palette */
+#details .detail-row{ position:relative; border-bottom:0 !important; }
+#details .detail-row svg{ position:relative; z-index:1; }
+#details .detail-row::before{
+  content:''; position:absolute; left:15px; top:0; bottom:0; width:0;
+  border-left:1px dashed rgba(184,145,79,.7); z-index:0;
+}
+#details .detail-row:first-of-type::before{ top:50%; }
+#details .detail-row:last-child::before{ bottom:50%; }
+.p3-swatches{ display:flex; gap:8px; margin-top:8px; }
+.p3-swatches i{ width:22px; height:22px; border-radius:50%; border:1px solid rgba(184,145,79,.55); box-shadow:inset 0 0 0 2px rgba(255,255,255,.6); }
+
+/* gallery lightbox */
+.gallery-item.p3-zoom{ cursor:zoom-in; }
+.gallery-item:focus-visible{ outline:2px solid var(--gold-text,#8A6A2D); outline-offset:3px; }
+.p3-lb{ position:fixed; inset:0; z-index:2147483000; display:none; align-items:center; justify-content:center;
+  background:rgba(32,26,20,.92); padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)); touch-action:pan-y; }
+.p3-lb.is-open{ display:flex; animation:p3LbIn .25s ease both; }
+@keyframes p3LbIn{ from{ opacity:0; } to{ opacity:1; } }
+.p3-lb figure{ margin:0; max-width:min(100%,900px); max-height:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.p3-lb img{ max-width:100%; max-height:calc(100svh - 96px); border:6px solid #fff; border-radius:3px; box-shadow:0 20px 60px rgba(0,0,0,.5); transition:opacity .2s ease; background:#fff; }
+.p3-lb img.is-swap{ opacity:0; }
+.p3-lb figcaption{ color:#F3EBDD; font:.85rem/1.3 var(--sans,system-ui); letter-spacing:.04em; }
+.p3-lb button{ position:absolute; width:46px; height:46px; border-radius:50%; border:1px solid rgba(240,221,166,.6);
+  background:rgba(32,26,20,.55); color:#F0DDA6; display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; }
+.p3-lb button svg{ width:20px; height:20px; }
+.p3-lb button:focus-visible{ outline:2px solid #F0DDA6; outline-offset:3px; }
+.p3-lb .p3-x{ top:max(14px,env(safe-area-inset-top)); right:14px; }
+.p3-lb .p3-prev{ left:12px; top:50%; margin-top:-23px; }
+.p3-lb .p3-next{ right:12px; top:50%; margin-top:-23px; }
+@media (max-width:600px){ .p3-lb .p3-prev,.p3-lb .p3-next{ top:auto; bottom:max(14px,env(safe-area-inset-bottom)); margin:0; } .p3-lb .p3-prev{ left:calc(50% - 56px); } .p3-lb .p3-next{ right:calc(50% - 56px); } }
+@media (prefers-reduced-motion:reduce){ .p3-lb.is-open{ animation:none; } .p3-lb img{ transition:none; } }
+</style>
+
+<script id="p3-script">
+(function(){
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var music = document.getElementById('bgMusic'), toggle = document.getElementById('musicToggle');
+  var openBtn = document.getElementById('openInvitationBtn');
+  var KEY = 'keziahMusicMuted';
+  function getMuted(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+  function setMuted(v){ try{ localStorage.setItem(KEY, v?'1':'0'); }catch(e){} }
+
+  /* ---- sound: fade volume smoothly ---- */
+  var fadeId=0;
+  function fadeTo(v, ms){
+    if(!music) return; var from=music.volume, t0=performance.now(), id=++fadeId;
+    (function step(t){ if(id!==fadeId) return; var k=Math.min(1,(t-t0)/ms); try{ music.volume=from+(v-from)*k; }catch(e){} if(k<1) requestAnimationFrame(step); })(t0);
+  }
+
+  /* ---- soft two-note chime on envelope open (synthesised, no file needed) ---- */
+  function chime(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      var ctx=new AC(), now=ctx.currentTime;
+      [[1318.5,0],[1975.5,.16]].forEach(function(n){
+        var o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=n[0];
+        g.gain.setValueAtTime(0,now+n[1]); g.gain.linearRampToValueAtTime(.05,now+n[1]+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,now+n[1]+1.6);
+        o.connect(g); g.connect(ctx.destination); o.start(now+n[1]); o.stop(now+n[1]+1.7);
+      });
+      setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 2200);
+    }catch(e){}
+  }
+
+  if(openBtn){
+    // capture phase so this runs before the original open handler starts the music
+    openBtn.addEventListener('click', function(){
+      var muted=getMuted();
+      if(!muted) chime();
+      // after the original handler has called play(): apply remembered mute, or fade in gently
+      setTimeout(function(){
+        if(!music) return;
+        if(muted){ music.pause(); }
+        else if(!RM){ music.volume=0; fadeTo(.5,2500); }
+      },0);
+    }, true);
+  }
+
+  /* ---- remember mute: capture-phase read of state before the original toggle handler flips it ---- */
+  if(toggle && music){
+    toggle.addEventListener('click', function(){ setMuted(!music.paused); }, true);
+  }
+
+  /* ---- pause when tab hides / phone locks; fade back in on return ---- */
+  var resume=false;
+  document.addEventListener('visibilitychange', function(){
+    if(!music) return;
+    if(document.hidden){ resume=!music.paused; if(resume) music.pause(); }
+    else if(resume && !getMuted()){ resume=false; music.volume=0; music.play().then(function(){ fadeTo(.5,1200); }).catch(function(){}); }
+  });
+
+  /* ---- details: dress-code palette under Attire ---- */
+  var attire=document.querySelector('#details .detail-row:last-child > div');
+  if(attire && !attire.querySelector('.p3-swatches')){
+    var sw=document.createElement('div'); sw.className='p3-swatches'; sw.setAttribute('aria-hidden','true');
+    ['--blush','--lavender','--butter','--sky','--ivory'].forEach(function(v){ var i=document.createElement('i'); i.style.background='var('+v+')'; sw.appendChild(i); });
+    attire.appendChild(sw);
+  }
+
+  /* ---- gallery lightbox ---- */
+  var grid=document.getElementById('galleryGrid'); if(!grid) return;
+  var lb, lbImg, lbCap, items=[], idx=0, opener=null, prevOverflow='';
+  var ICON={x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>'};
+  function btn(cls,label,ic){ var b=document.createElement('button'); b.type='button'; b.className=cls; b.setAttribute('aria-label',label);
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg>'; return b; }
+  function build(){
+    lb=document.createElement('div'); lb.className='p3-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Photo viewer');
+    var fig=document.createElement('figure'); lbImg=document.createElement('img'); lbCap=document.createElement('figcaption'); fig.append(lbImg,lbCap);
+    var x=btn('p3-x','Close photo',ICON.x), pv=btn('p3-prev','Previous photo',ICON.l), nx=btn('p3-next','Next photo',ICON.r);
+    lb.append(fig,x,pv,nx); document.body.appendChild(lb);
+    x.onclick=close; pv.onclick=function(){ go(-1); }; nx.onclick=function(){ go(1); };
+    lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+    var sx=null; lb.addEventListener('pointerdown',function(e){ sx=e.clientX; });
+    lb.addEventListener('pointerup',function(e){ if(sx===null) return; var d=e.clientX-sx; sx=null; if(Math.abs(d)>50) go(d<0?1:-1); });
+    document.addEventListener('keydown',function(e){
+      if(!lb.classList.contains('is-open')) return;
+      if(e.key==='Escape') close(); else if(e.key==='ArrowRight') go(1); else if(e.key==='ArrowLeft') go(-1);
+      else if(e.key==='Tab'){ var f=lb.querySelectorAll('button'); var a=document.activeElement;
+        if(e.shiftKey && a===f[0]){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey && a===f[f.length-1]){ e.preventDefault(); f[0].focus(); } }
+    });
+  }
+  function loaded(it){ var im=it.querySelector('img'); return im && im.style.display!=='none' && im.naturalWidth>0; }
+  function show(i,swap){
+    var im=items[i].querySelector('img'); idx=i;
+    function set(){ lbImg.src=im.currentSrc||im.src; lbImg.alt=im.alt||''; lbCap.textContent=(i+1)+' / '+items.length; lbImg.classList.remove('is-swap'); }
+    if(swap && !RM){ lbImg.classList.add('is-swap'); setTimeout(set,180); } else set();
+    var multi=items.length>1; lb.querySelector('.p3-prev').style.display=lb.querySelector('.p3-next').style.display=multi?'':'none';
+  }
+  function go(d){ show((idx+d+items.length)%items.length,true); }
+  function open(it){
+    items=[].slice.call(grid.querySelectorAll('.gallery-item')).filter(loaded); var i=items.indexOf(it); if(i<0) return;
+    if(!lb) build(); opener=it; prevOverflow=document.body.style.overflow; document.body.style.overflow='hidden';
+    show(i,false); lb.classList.add('is-open'); lb.querySelector('.p3-x').focus();
+  }
+  function close(){ lb.classList.remove('is-open'); document.body.style.overflow=prevOverflow; if(opener) opener.focus({preventScroll:true}); }
+  function mark(){ [].forEach.call(grid.querySelectorAll('.gallery-item'),function(it){
+    var ok=loaded(it); it.classList.toggle('p3-zoom',ok);
+    if(ok){ it.tabIndex=0; it.setAttribute('role','button'); it.setAttribute('aria-label','View photo larger'); } else { it.removeAttribute('tabindex'); it.removeAttribute('role'); it.removeAttribute('aria-label'); } }); }
+  grid.addEventListener('load',mark,true);           // fires for each photo, including Edit Mode replacements
+  grid.addEventListener('error',mark,true);
+  grid.addEventListener('click',function(e){ var it=e.target.closest('.gallery-item'); if(it && loaded(it)) open(it); });
+  grid.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('p3-zoom')){ e.preventDefault(); open(e.target); } });
+  mark(); setTimeout(mark,1500);
+})();
+</script>
+
+<style id="p4-style">
+/* ===== Phase 4: guest greeting, calendar/share, gift payment card, FAQ, post-event mode ===== */
+.p4-greet{ font-family:var(--serif,Georgia,serif); font-style:italic; font-size:1.2rem; color:var(--gold-text,#8A6A2D); margin-bottom:8px; }
+.p4-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px; }
+.p4-btn{ display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:999px; border:1px solid rgba(184,145,79,.7);
+  background:linear-gradient(180deg,#fff,#FBF5EA); color:var(--gold-text,#8A6A2D); font:600 .8rem/1 var(--sans,system-ui); letter-spacing:.06em; text-decoration:none; cursor:pointer; touch-action:manipulation; }
+.p4-btn svg{ width:16px; height:16px; }
+.p4-btn:hover{ box-shadow:0 8px 16px -10px rgba(110,76,40,.6); }
+.p4-btn:focus-visible{ outline:2px solid var(--gold-text,#8A6A2D); outline-offset:3px; }
+.p4-note{ width:100%; text-align:center; font-size:.85rem; color:var(--ink-soft,#6b5f55); min-height:1.2em; margin:0; }
+.p4-pay{ max-width:420px; margin:28px auto 0; padding:22px; text-align:center; border-radius:var(--radius-md,18px); background:rgba(255,253,248,.93); border:1px solid rgba(184,145,79,.35); box-shadow:var(--shadow-soft,0 8px 24px rgba(0,0,0,.08)); }
+.p4-pay h3{ font-family:var(--serif,Georgia,serif); font-size:1.35rem; margin:0 0 6px; }
+.p4-pay p{ margin:4px 0; }
+.p4-pay img{ display:block; width:min(220px,70%); margin:12px auto; border:6px solid #fff; border-radius:6px; box-shadow:0 8px 20px rgba(58,50,43,.18); }
+.p4-pay .p4-num{ font:600 1.15rem/1.3 var(--sans,system-ui); letter-spacing:.04em; }
+.faq{ padding:clamp(48px,10vw,80px) 0; }
+.faq[hidden]{ display:none; }
+.p4-faq{ max-width:640px; margin:0 auto; }
+.p4-faq details{ border-bottom:1px solid rgba(184,145,79,.35); padding:4px 0; }
+.p4-faq summary{ cursor:pointer; list-style:none; padding:14px 28px 14px 0; position:relative; font-family:var(--serif,Georgia,serif); font-size:1.2rem; font-weight:600; }
+.p4-faq summary::-webkit-details-marker{ display:none; }
+.p4-faq summary::after{ content:''; position:absolute; right:6px; top:50%; width:8px; height:8px; margin-top:-6px; border-right:1.5px solid var(--gold-text,#8A6A2D); border-bottom:1.5px solid var(--gold-text,#8A6A2D); transform:rotate(45deg); transition:transform .25s ease; }
+.p4-faq details[open] summary::after{ transform:rotate(225deg); margin-top:-2px; }
+.p4-faq summary:focus-visible{ outline:2px solid var(--gold-text,#8A6A2D); outline-offset:2px; }
+.p4-faq details p{ margin:0 0 14px; line-height:1.6; }
+/* after the event: no more RSVP / calendar / FAQ */
+body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none !important; }
+@media (prefers-reduced-motion:reduce){ .p4-faq summary::after{ transition:none; } }
+</style>
+
+<script id="p4-script">
+(function(){
+  /* ================= EASY SETTINGS (fill these in; empty = not shown) ================= */
+  var PAY = {
+    gcashName:   '',            // e.g. 'Maria D.'
+    gcashNumber: '',            // e.g. '0917 123 4567'
+    bank:        '',            // e.g. 'BDO · 0012 3456 7890 · Maria Dela Cruz'
+    qr:          'gcash-qr.jpg' // optional: put your GCash QR picture next to index.html with this name
+  };
+  var EVENT_HOURS = 5;          // length of the calendar event (ceremony 1:00 PM + reception)
+  var AFTER_HOURS = 8;          // after this many hours past the start, the page switches to "thank you" mode
+  var FAQ_EXTRA = [             // answers left empty are hidden until you fill them in
+    { q:'Are children welcome?',  a:'' },
+    { q:'Where can I park?',      a:'' }
+  ];
+  /* ===================================================================================== */
+
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  var txt = function(k){ var e=$('[data-c="'+k+'"]'); return e ? e.textContent.replace(/\s+/g,' ').trim() : ''; };
+  var isPlaceholder = function(t){ return !t || /\[[^\]]+\]/.test(t); };
+  var mk = function(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+  var SVG = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; };
+
+  /* ---- track the real event time (Edit Mode can change it) ---- */
+  var start = new Date('2026-12-20T13:00:00+08:00');
+  var origSet = window.__setCountdown;
+  if (typeof origSet === 'function') window.__setCountdown = function(str){
+    var v=String(str), d=new Date(/([zZ]|[+-]\d\d:?\d\d)$/.test(v)?v:v+'+08:00'); if(!isNaN(d)) start=d;
+    return origSet.apply(this, arguments);
+  };
+
+  /* ---- 1. personalised link: ?g=Lola%20Remy ---- */
+  try{
+    var g=new URLSearchParams(location.search).get('g');
+    g = g && g.replace(/<[^>]*>/g,'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60);
+    if(g){
+      var eb=$('.entry-gate-eyebrow'); if(eb) eb.parentNode.insertBefore(mk('div','p4-greet','Dear '+g+','), eb);
+      var nm=document.getElementById('rsvpName'); if(nm && !nm.value) nm.value=g;
+    }
+  }catch(e){}
+
+  /* ---- 2 & 3. add to calendar + share ---- */
+  var details=$('#details .container');
+  if(details){
+    var box=mk('div','p4-actions'); box.id='p4Actions';
+    var gcal=mk('a','p4-btn'); gcal.target='_blank'; gcal.rel='noopener'; gcal.innerHTML=SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')+'<span>Google Calendar</span>';
+    var ics=mk('button','p4-btn'); ics.type='button'; ics.innerHTML=SVG('<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>')+'<span>Apple / Outlook (.ics)</span>';
+    var shr=mk('button','p4-btn'); shr.type='button'; shr.innerHTML=SVG('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>')+'<span>Share invitation</span>';
+    var note=mk('p','p4-note'); note.setAttribute('role','status');
+    box.append(gcal,ics,shr,note); details.appendChild(box);
+
+    var utc=function(d){ return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''); };
+    var esc=function(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); };
+    var ev=function(){
+      var title=txt('eventTitle')||"Keziah's Christening";
+      var place=[txt('churchName'),txt('churchAddress')].filter(function(x){return x && !isPlaceholder(x);}).join(', ');
+      var rec=txt('receptionName'); var det=title+(rec && !isPlaceholder(rec)?'\nReception: '+rec+' ('+txt('receptionTime')+')':'');
+      return { title:title, place:place, details:det, s:start, e:new Date(start.getTime()+EVENT_HOURS*36e5) };
+    };
+    var refreshGcal=function(){ var x=ev();
+      gcal.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+utc(x.s)+'/'+utc(x.e)+'&details='+encodeURIComponent(x.details)+'&location='+encodeURIComponent(x.place); };
+    refreshGcal(); ['pointerdown','focus','mouseover','touchstart'].forEach(function(t){ gcal.addEventListener(t,refreshGcal,{passive:true}); });
+    var say=function(m){ note.textContent=m; clearTimeout(say.t); say.t=setTimeout(function(){ note.textContent=''; },3500); };
+
+    ics.addEventListener('click',function(){
+      var x=ev();
+      var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Keziah Christening//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+        'UID:keziah-'+utc(x.s)+'@invitation','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(x.s),'DTEND:'+utc(x.e),
+        'SUMMARY:'+esc(x.title),'LOCATION:'+esc(x.place),'DESCRIPTION:'+esc(x.details),
+        'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+esc(x.title+' is tomorrow'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+      try{
+        var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'})); a.download='keziah-christening.ics';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+        say('Calendar file downloaded.');
+      }catch(e){ say('Could not download. Try the Google Calendar button.'); }
+    });
+
+    shr.addEventListener('click',function(){
+      var url=location.origin+location.pathname;               // never includes ?g= or ?edit
+      var data={ title:txt('eventTitle')||"Keziah's Christening", text:'You are invited!', url:url };
+      var copy=function(){
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ say('Link copied.'); },function(){ say(url); });
+        else say(url);
+      };
+      if(navigator.share) navigator.share(data).catch(function(e){ if(e && e.name!=='AbortError') copy(); }); else copy();
+    });
+  }
+
+  /* ---- 4. GCash / bank card under the gift ideas ---- */
+  (function(){
+    var host=$('#gifts .container'); if(!host) return;
+    var card=null;
+    function build(withQr){
+      if(card) return;
+      card=mk('div','p4-pay'); card.append(mk('h3',null,'Prefer to send a gift?'));
+      card.append(mk('p',null,'Monetary gifts are always appreciated, never expected.'));
+      if(withQr){ var im=mk('img'); im.src=PAY.qr; im.alt='GCash QR code'; im.loading='lazy'; card.append(im); }
+      if(PAY.gcashNumber){
+        card.append(mk('p',null,'GCash'+(PAY.gcashName?' · '+PAY.gcashName:'')));
+        var n=mk('p','p4-num',PAY.gcashNumber); card.append(n);
+        var b=mk('button','p4-btn','Copy number'); b.type='button'; b.style.marginTop='8px';
+        b.addEventListener('click',function(){ var raw=PAY.gcashNumber.replace(/\s+/g,'');
+          if(navigator.clipboard) navigator.clipboard.writeText(raw).then(function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy number'; },2000); }); });
+        card.append(b);
+      }
+      if(PAY.bank) card.append(mk('p',null,PAY.bank));
+      host.appendChild(card);
+    }
+    if(PAY.qr){ var t=new Image(); t.onload=function(){ build(true); }; t.onerror=function(){ if(PAY.gcashNumber||PAY.bank) build(false); }; t.src=PAY.qr; }
+    else if(PAY.gcashNumber||PAY.bank) build(false);
+  })();
+
+  /* ---- 5. FAQ: only answers we can stand behind (from the page's own details) ---- */
+  var faqSec=document.getElementById('faq'), faqList=document.getElementById('faqList'), lastSig='';
+  function faqItems(){
+    var out=[], att=txt('attire'), dl=txt('rsvpDeadline');
+    if(!isPlaceholder(att)) out.push({q:'What should I wear?', a:'Attire: '+att+'.'});
+    if(!isPlaceholder(dl))  out.push({q:'When should I reply?', a:'Please RSVP by '+dl+' using the RSVP form on this page.'});
+    out.push({q:'Is a gift expected?', a:'Your presence is the only gift we are asking for. If you would like to bring something, see the Gift Suggestions section.'});
+    out.push({q:"What if I can't make it?", a:'Please still let us know. Choose “Regretfully decline” in the RSVP form so we can plan the seats.'});
+    FAQ_EXTRA.forEach(function(x){ if(x.a && !isPlaceholder(x.a)) out.push(x); });
+    return out;
+  }
+  function renderFaq(){
+    if(!faqSec||!faqList) return; var items=faqItems(), sig=JSON.stringify(items); if(sig===lastSig) return; lastSig=sig;
+    var open=[].map.call(faqList.querySelectorAll('details'),function(d){ return d.open; }); faqList.textContent='';
+    items.forEach(function(it,i){ var d=mk('details'); d.open=!!open[i]; d.append(mk('summary',null,it.q), mk('p',null,it.a)); faqList.append(d); });
+    faqSec.hidden = !items.length;
+  }
+  renderFaq();
+  ['attire','rsvpDeadline'].forEach(function(k){ var e=$('[data-c="'+k+'"]'); if(e) new MutationObserver(renderFaq).observe(e,{childList:true,characterData:true,subtree:true}); });
+
+  /* ---- 6. post-event mode ---- */
+  var doneMsg=document.getElementById('cdDoneMsg');
+  function checkAfter(){
+    var after = Date.now() > start.getTime() + AFTER_HOURS*36e5;
+    document.body.classList.toggle('p4-after', after);
+    if(doneMsg){
+      if(after){ if(!doneMsg.dataset.p4){ doneMsg.dataset.p4=doneMsg.textContent; doneMsg.textContent='Thank you for celebrating with us.'; } }
+      else if(doneMsg.dataset.p4){ doneMsg.textContent=doneMsg.dataset.p4; delete doneMsg.dataset.p4; }
+    }
+  }
+  checkAfter(); setInterval(checkAfter,30000);
+})();
+</script>
+
+<script type="module" id="p4-admin">
+/* ============ OWNER DASHBOARD: open the page with  ?admin  at the end of the link ============
+   Shows who has replied (RSVP + Ninong/Ninang) with totals, search and CSV export.
+   Needs the same owner login as Edit Mode, and the updated firestore.rules (RSVP read = owner only). */
+if (new URLSearchParams(location.search).has('admin')) {
+  const V='10.13.2', G='https://www.gstatic.com/firebasejs/'+V+'/';
+  const { getApp } = await import(G+'firebase-app.js');
+  const fs = await import(G+'firebase-firestore.js');
+  const au = await import(G+'firebase-auth.js');
+  const db = fs.getFirestore(getApp()), auth = au.getAuth(getApp());
+  const mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  const st=document.createElement('style'); st.textContent=`
+    #p4Admin{position:fixed;inset:0;z-index:2147483200;overflow:auto;background:#FBF8F1;color:#3a322b;font:16px/1.45 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+    #p4Admin .w{max-width:860px;margin:0 auto} #p4Admin h1{font:600 1.6rem Georgia,serif;margin:8px 0 14px}
+    #p4Admin .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    #p4Admin button,#p4Admin input,#p4Admin select{font:inherit;font-size:16px;padding:9px 12px;border:1px solid #b8914f;border-radius:10px;background:#fff;color:inherit}
+    #p4Admin button{cursor:pointer;background:#f6ecd8} #p4Admin input{min-width:0;flex:1 1 160px}
+    #p4Admin .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+    #p4Admin .stat{background:#fff;border:1px solid rgba(184,145,79,.4);border-radius:12px;padding:12px;text-align:center}
+    #p4Admin .stat b{display:block;font:600 1.8rem Georgia,serif}
+    #p4Admin table{width:100%;border-collapse:collapse;background:#fff;border:1px solid rgba(184,145,79,.4);border-radius:12px;overflow:hidden;margin:8px 0 24px}
+    #p4Admin th,#p4Admin td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(184,145,79,.2);font-size:.95rem}
+    #p4Admin th{background:#f6ecd8;font-size:.8rem} #p4Admin .dup{color:#a4502b;font-size:.8rem} #p4Admin .err{color:#a4502b}
+    #p4Admin .scroll{overflow-x:auto}`;
+  document.head.appendChild(st);
+  document.body.style.overflow='hidden';
+  const root=mk('div'); root.id='p4Admin'; const w=mk('div','w'); root.append(w); document.body.appendChild(root);
+  const when=t=>{ try{ return t && t.toDate ? t.toDate().toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : '…'; }catch(e){ return ''; } };
+  const csvCell=v=>{ v=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  let unsubs=[];
+
+  function login(msg){
+    unsubs.forEach(u=>u()); unsubs=[]; w.textContent='';
+    w.append(mk('h1',null,'Owner dashboard'));
+    const em=mk('input'); em.type='email'; em.placeholder='Owner email'; em.autocomplete='username';
+    const pw=mk('input'); pw.type='password'; pw.placeholder='Password'; pw.autocomplete='current-password';
+    const go=mk('button',null,'Sign in'); const m=mk('p','err',msg||'');
+    const run=async()=>{ m.textContent=''; try{ await au.signInWithEmailAndPassword(auth,em.value.trim(),pw.value); }catch(e){ m.textContent='Sign-in failed. Check the email and password.'; } };
+    go.onclick=run; pw.onkeydown=e=>{ if(e.key==='Enter') run(); };
+    const bar=mk('div','bar'); bar.append(em,pw,go); w.append(bar,m);
+  }
+
+  function dash(){
+    w.textContent=''; w.append(mk('h1',null,'Owner dashboard'));
+    const top=mk('div','bar'); const out=mk('button',null,'Sign out'), close=mk('button',null,'Close');
+    out.onclick=()=>au.signOut(auth); close.onclick=()=>{ location.href=location.pathname; }; top.append(out,close); w.append(top);
+    const stats=mk('div','stats'); w.append(stats);
+    const bar=mk('div','bar'); const q=mk('input'); q.type='search'; q.placeholder='Search name';
+    const f=mk('select'); [['all','Everyone'],['yes','Attending'],['no','Declined']].forEach(([v,l])=>{ const o=mk('option',null,l); o.value=v; f.append(o); });
+    const csv=mk('button',null,'Download CSV'); bar.append(q,f,csv); w.append(bar);
+    const err=mk('p','err'); w.append(err);
+    const sc=mk('div','scroll'); const tb=mk('table'); sc.append(tb); w.append(sc);
+    w.append(mk('h1',null,'Ninong / Ninang replies')); const sc2=mk('div','scroll'); const tb2=mk('table'); sc2.append(tb2); w.append(sc2);
+    let rows=[], sp=[];
+    const draw=()=>{
+      const yes=rows.filter(r=>r.attending==='yes'), no=rows.filter(r=>r.attending==='no');
+      stats.textContent='';
+      [['Replies',rows.length],['Attending',yes.length],['Seats',yes.reduce((a,r)=>a+(+r.guests||0),0)],['Declined',no.length]].forEach(([l,n])=>{ const d=mk('div','stat'); d.append(mk('b',null,n),mk('span',null,l)); stats.append(d); });
+      const seen={}; rows.forEach(r=>{ const k=String(r.name||'').trim().toLowerCase(); seen[k]=(seen[k]||0)+1; });
+      const term=q.value.trim().toLowerCase();
+      const list=rows.filter(r=>(f.value==='all'||r.attending===f.value) && String(r.name||'').toLowerCase().includes(term));
+      tb.textContent=''; const hr=mk('tr'); ['Name','Reply','Seats','Sent'].forEach(h=>hr.append(mk('th',null,h))); tb.append(hr);
+      if(!list.length){ const tr=mk('tr'); const td=mk('td',null,'No replies to show.'); td.colSpan=4; tr.append(td); tb.append(tr); }
+      list.forEach(r=>{ const tr=mk('tr'); const n=mk('td',null,r.name); if(seen[String(r.name||'').trim().toLowerCase()]>1) n.append(mk('div','dup','Possible duplicate'));
+        tr.append(n,mk('td',null,r.attending==='yes'?'Attending':'Declined'),mk('td',null,r.attending==='yes'?r.guests:'–'),mk('td',null,when(r.createdAt))); tb.append(tr); });
+      tb2.textContent=''; const h2=mk('tr'); ['Name','Role','Church','Reception'].forEach(h=>h2.append(mk('th',null,h))); tb2.append(h2);
+      if(!sp.length){ const tr=mk('tr'); const td=mk('td',null,'No sponsor replies yet.'); td.colSpan=4; tr.append(td); tb2.append(tr); }
+      sp.forEach(r=>{ const tr=mk('tr'); tr.append(mk('td',null,r.name),mk('td',null,r.role),mk('td',null,r.church==='yes'?'Yes':'No'),mk('td',null,r.reception==='yes'?'Yes':'No')); tb2.append(tr); });
+    };
+    q.oninput=draw; f.onchange=draw;
+    csv.onclick=()=>{ const lines=[['Name','Reply','Seats','Sent'].map(csvCell).join(',')].concat(rows.map(r=>[r.name,r.attending,r.guests,r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toISOString():''].map(csvCell).join(',')));
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'})); a.download='keziah-rsvp.csv'; document.body.appendChild(a); a.click(); a.remove(); };
+    const denied=e=>{ err.textContent = (e && e.code==='permission-denied') ? 'No permission. Sign in with the owner account, and make sure the updated firestore.rules are published.' : 'Could not load replies. Check your connection.'; };
+    unsubs.push(fs.onSnapshot(fs.query(fs.collection(db,'rsvp'),fs.orderBy('createdAt','desc')),s=>{ err.textContent=''; rows=s.docs.map(d=>d.data()); draw(); },denied));
+    unsubs.push(fs.onSnapshot(fs.query(fs.collection(db,'sponsorRSVP'),fs.orderBy('respondedAt','desc')),s=>{ sp=s.docs.map(d=>d.data()); draw(); },()=>{}));
+    draw();
+  }
+  au.onAuthStateChanged(auth,u=>{ if(u) dash(); else login(); });
+}
 </script>
 </body>
 </html>

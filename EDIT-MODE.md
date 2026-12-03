@@ -1,8 +1,7 @@
 # Paano mag-edit ng BUONG invitation (`?edit`)
 
 1. Buksan ang site na may `?edit` sa dulo ng link, hal. `https://yoursite.com/index.html?edit`
-2. Pindutin ang 🎨 sa kanang-ibaba at ilagay ang passcode (bago: `Kz15LQHGN7`).
-   Palitan ito: hanapin ang `EDIT_PASS` sa `index.html`.
+2. Pindutin ang 🎨 sa kanang-ibaba at mag-login gamit ang email at password ng owner account (tingnan ang One-time setup sa ibaba). Wala nang passcode sa source code.
 3. May 5 tabs:
 
 | Tab | Ano ang mae-edit | Save |
@@ -21,11 +20,20 @@ Mga tip:
 - Awtomatikong pinaliliit ang mga image bago i-save (para pasok sa limit ng Firestore).
 - Hindi mae-edit dito: ang video (`hero-video.mp4`) at ang lullaby (`lullaby-music.mp3`) — palitan ang mga file na iyon mismo.
 
-## One-time setup: Firestore rules
-Buksan ang file na **`firestore.rules`** (kasama sa folder na ito), kopyahin ang BUONG laman,
-at i-paste sa Firebase Console -> Firestore Database -> Rules (burahin muna ang luma), tapos pindutin ang **Publish**.
-Sakop nito ang lahat: hearts, visitor counter, RSVP, guestbook, Ninong/Ninang RSVP, at ang edit mode (backgrounds, texts, photos).
+## One-time setup (kailangan para gumana ang Edit Mode at ang bagong rules)
+Ayos ng pag-deploy: **i-upload muna ang bagong `index.html`, tapos saka i-publish ang rules** (para walang bisitang maapektuhan).
+
+1. Firebase Console -> Authentication -> Get started -> Sign-in method -> i-enable ang **Email/Password**.
+2. Authentication -> Users -> **Add user**: ilagay ang sarili mong email at malakas na password. Ito ang gagamitin sa `?edit`.
+3. Authentication -> Settings -> User actions: kung may "Enable create (sign-up)", i-disable ito para walang ibang makagawa ng account.
+4. Buksan ang **`firestore.rules`** at palitan ang `OWNER_EMAIL@example.com` ng email sa step 2.
+5. Kopyahin ang BUONG laman at i-paste sa Firestore Database -> Rules (burahin muna ang luma), tapos **Publish**.
+6. Subukan: buksan ang site na may `?edit`, mag-login, mag-save ng text. Subukan din ang RSVP, Guestbook at hearts bilang bisita.
+
+Hanggang hindi napapalitan ang email sa rules, hindi makakapag-save ang Edit Mode (pero gumagana pa rin ang site para sa mga bisita).
 
 ## Mga paalala
-- Ang passcode ay panakip lang laban sa aksidente (nakikita ito sa source code). Hindi ito totoong seguridad — ang rules sa itaas ay bukas para sa sinumang makakaalam ng Firestore config, kaya ang pinakaligtas na paraan ay huwag ibahagi ang `?edit` link. (Ang lahat ng text na galing sa Firestore ay ligtas na ipinapakita bilang plain text.)
+- Ang pag-save sa Edit Mode ay nangangailangan na ng login, kaya hindi na kayang baguhin ng sinuman ang site gamit lang ang Firestore config.
+- Ang RSVP, guestbook at Ninong/Ninang responses ay nababasa pa rin ng publiko (ayon sa napagkasunduan); ang pagsulat lang ang may limitasyon.
 - **Ninong/Ninang:** ang "Responded" ng bawat pangalan ay naka-link sa mismong pangalan. Kapag pinalitan ang pangalan, bagong response slot ito (nananatili pa rin sa Firestore ang lumang response).
+- Ang lumang `presence` documents ay hindi na binibilang; pwede mo silang burahin sa Console (Firestore -> presence) kung gusto mong linisin.
