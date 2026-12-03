@@ -19,7 +19,9 @@
   brand — edit the `giftBrands` array in the plain <script> block near
   the bottom to add/remove brands, logos, and ideas.)
 
-  Motion: 10. CINEMATIC MOTION LAYER → <style id="cinematic-layer"> (end of <head>) and
+  Motion: 11. MICKEY CINEMA LAYER → <style id="mickey-cinema"> + <script id="mickey-cinema-js"> (per-scene animations, Mickey silhouettes,
+                                 finale particles; delete both blocks to revert to the previous motion).
+          10. CINEMATIC MOTION LAYER → <style id="cinematic-layer"> (end of <head>) and
                                  <script id="cinematic-layer-js"> (end of <body>). Particle
                                  counts / parallax strength: CINE_CONFIG at the top of that script.
 
@@ -1714,6 +1716,195 @@ button:focus-visible, a:focus-visible, .dot-nav button:focus-visible{ outline:2p
   .cine-grain{ display:none; }                            /* animated SVG-noise overlay is costly on phones */
 }
 </style>
+<style id="mickey-cinema">
+/* ==========================================================================
+   MICKEY CINEMA LAYER — gold / champagne motion upgrade (additive only)
+   Every hidden "before reveal" state is gated behind body.mk-on, which the
+   script adds only when motion is allowed — so reduced-motion users and any
+   script failure leave the page fully visible.
+   ========================================================================== */
+:root{ --mk-ease:cubic-bezier(.16,1,.3,1); --mk-g:255,214,140; --mkb:8px; }
+@media (max-width:900px),(pointer:coarse){ :root{ --mkb:0px; } }   /* no live blur on phones */
+
+@keyframes mkBob{ from{ transform:translateY(-8px) rotate(-5deg); } to{ transform:translateY(10px) rotate(5deg); } }
+@keyframes mkFloat{ 0%,100%{ translate:0 0; rotate:0deg; } 50%{ translate:0 -9px; rotate:.5deg; } }
+@keyframes mkDraw{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
+@keyframes mkWipe{ from{ opacity:0; clip-path:inset(-6px 100% -6px 0); transform:translateX(-10px); } to{ opacity:1; clip-path:inset(-6px -6px -6px 0); } }
+@keyframes mkSpin{ to{ transform:rotate(360deg); } }
+@keyframes mkStreak{ 0%{ opacity:0; scale:0 1; } 40%{ opacity:.95; scale:1 1; } 100%{ opacity:0; scale:1.2 1; } }
+@keyframes mkBoxGlow{ 0%,100%{ opacity:0; } 50%{ opacity:.75; } }
+@keyframes mkSecRing{ 0%{ opacity:.9; scale:1; } 100%{ opacity:0; scale:1.22; } }
+@keyframes mkColon{ 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+@keyframes mkPulse{ 0%,100%{ opacity:.25; } 50%{ opacity:.9; } }
+@keyframes mkTextGlow{ 0%,100%{ text-shadow:0 0 0 rgba(var(--mk-g),0); } 50%{ text-shadow:0 0 14px rgba(var(--mk-g),.95); } }
+@keyframes mkFlip{ from{ opacity:0; transform:perspective(600px) rotateX(-85deg) translateY(-8px); filter:blur(var(--mkb)); } }
+@keyframes mkClip{ from{ opacity:0; clip-path:inset(0 0 100% 0 round 3px); transform:translateY(46px) scale(1.08); filter:blur(var(--mkb)); } to{ opacity:1; clip-path:inset(0 0 0 0 round 3px); } }
+@keyframes mkZoom{ from{ scale:1.55; } to{ scale:1; } }
+@keyframes mkCard{ from{ opacity:0; transform:perspective(700px) rotateX(-38deg) translateY(36px) scale(.94); filter:blur(var(--mkb)); } }
+@keyframes mkGiftIn{ from{ opacity:0; transform:perspective(800px) translateY(60px) rotateX(18deg) scale(.9); filter:blur(var(--mkb)); } }
+@keyframes mkMsg{ from{ opacity:0; clip-path:inset(0 100% 0 0 round 12px); transform:translateY(22px) scale(.97); filter:blur(var(--mkb)); } to{ opacity:1; clip-path:inset(0 0 0 0 round 12px); } }
+@keyframes mkCardL{ from{ opacity:0; transform:perspective(900px) rotateY(28deg) translateX(-40px) scale(.93); filter:blur(var(--mkb)); } }
+@keyframes mkCardR{ from{ opacity:0; transform:perspective(900px) rotateY(-28deg) translateX(40px) scale(.93); filter:blur(var(--mkb)); } }
+@keyframes mkCardUp{ from{ opacity:0; transform:perspective(900px) rotateX(16deg) translateY(44px) scale(.94); filter:blur(var(--mkb)); } }
+@keyframes mkFormIn{ from{ opacity:0; transform:perspective(900px) rotateX(14deg) translateY(50px) scale(.94); filter:blur(var(--mkb)); } }
+@keyframes mkField{ from{ opacity:0; transform:translateY(18px); filter:blur(calc(var(--mkb) * .5)); } }
+@keyframes mkFinale{ from{ opacity:0; transform:scale(1.2); filter:blur(calc(var(--mkb) * 1.6)); letter-spacing:.12em; } }
+@keyframes mkIcon{ 0%{ opacity:0; scale:.3; rotate:-25deg; } 60%{ opacity:1; scale:1.18; } 100%{ opacity:1; scale:1; rotate:0deg; } }
+@keyframes mkDrop{ 0%{ opacity:0; translate:0 -34px; } 60%{ opacity:1; translate:0 4px; } 100%{ opacity:1; translate:0 0; } }
+@keyframes mkRing{ 0%{ opacity:.8; scale:.4; } 100%{ opacity:0; scale:2.4; } }
+
+/* ---------- ambient champagne wash (the background "colour grade" that shifts per scene) ---------- */
+.mk-defs{ position:absolute; width:0; height:0; overflow:hidden; }
+.mk-wash{
+  position:fixed; inset:0; z-index:399; pointer-events:none; opacity:0;
+  background-color:var(--mkw, rgba(240,222,184,.12)); transition:opacity 2s ease 1s, background-color 2.4s ease;
+}
+body.cine-live .mk-wash{ opacity:1; }
+
+/* ---------- floating Mickey silhouettes (minimal, gold, never childish) ---------- */
+.mk-w{
+  position:absolute; z-index:1; pointer-events:none; opacity:0; transition:opacity 1.8s ease;
+  width:var(--s,48px); height:calc(var(--s,48px) * .9);
+  margin:calc(var(--s,48px) * -.45) 0 0 calc(var(--s,48px) * -.5);
+}
+section.mk-vis .mk-w{ opacity:var(--mo,.2); }
+.mk-w svg{ display:block; width:100%; height:100%; animation:mkBob var(--bd,10s) ease-in-out var(--dl,0s) infinite alternate; animation-play-state:paused; }
+section.mk-vis .mk-w svg{ animation-play-state:running; }
+.mk-w.hw{ z-index:-1; translate:0 calc(var(--hp,0) * -120px); }
+@media (max-width:600px){ .mk-w{ --s:calc(var(--s0,48px) * .72); } }
+
+/* ---------- HERO: cinematic entrance + scroll-out ---------- */
+.mk-streak{
+  position:absolute; left:0; right:0; top:44%; height:2px; z-index:3; pointer-events:none; opacity:0; scale:0 1;
+  background:linear-gradient(90deg,transparent,rgba(255,236,190,.95) 30%,#fff 50%,rgba(255,236,190,.95) 70%,transparent);
+  box-shadow:0 0 28px 6px rgba(var(--mk-g),.5);
+}
+body.cine-live .mk-streak{ animation:mkStreak 2.2s var(--mk-ease) .5s both; }
+body.mk-on .poster-frame{ scale:calc(1 - var(--hp,0) * .06); }
+body.mk-on .poster-frame .video-wrap{ opacity:calc(1 - var(--hp,0) * .45); }
+
+/* ---------- COUNTDOWN: flip-in digits + glowing numerals ---------- */
+body.mk-on #countdown .cd-box.cr.is-in{ animation:mkFlip 1.25s var(--mk-ease) var(--d,0ms) backwards; transform-origin:50% 0; }
+#countdown .cd-box{ position:relative; isolation:isolate; }
+#countdown .cd-box::after{
+  content:''; position:absolute; inset:-5px; border-radius:20px; z-index:-1; pointer-events:none; opacity:0;
+  box-shadow:0 0 24px 3px rgba(var(--mk-g),.6);
+  animation:mkBoxGlow 3.6s ease-in-out infinite;
+}
+#countdown .cd-box:nth-child(3)::after{ animation-delay:.4s; }
+#countdown .cd-box:nth-child(5)::after{ animation-delay:.8s; }
+#countdown .cd-box:nth-child(7)::after{ animation:mkSecRing 1s ease-out infinite; box-shadow:0 0 0 2px rgba(var(--mk-g),.8), 0 0 18px 2px rgba(var(--mk-g),.55); }
+body.mk-on #countdown .cd-colon{ animation:mkColon 1s steps(2,jump-none) infinite; }
+body.mk-on #countdown .cd-box .num{ text-shadow:0 0 18px rgba(var(--mk-g),.55); }
+
+/* ---------- GALLERY: clip-path photo reveals + settling zoom ---------- */
+body.mk-on .gallery-item.mk-i{ opacity:0; }
+body.mk-on .gallery-item.mk-i.mk-in{ opacity:1; animation:mkClip 1.5s var(--mk-ease) var(--d,0ms) backwards; }
+body.mk-on .gallery-item.mk-in .inner{ animation:mkZoom 2.1s var(--mk-ease) var(--d,0ms) backwards; }
+
+/* ---------- EVENT DETAILS + LOCATION rows: drawn icons, wiped text ---------- */
+body.mk-on :is(#details,#location) .detail-row.is-in svg *{ stroke-dasharray:1; animation:mkDraw 1.7s var(--mk-ease) calc(var(--d,0ms) + .15s) backwards; }
+body.mk-on :is(#details,#location) .detail-row.is-in svg{ animation:mkIcon 1s var(--mk-ease) var(--d,0ms) backwards; }
+body.mk-on :is(#details,#location) .detail-row.is-in > div{ animation:mkWipe 1.2s var(--mk-ease) calc(var(--d,0ms) + .25s) backwards; }
+body.mk-on .eyebrow-mark.is-in svg *{ stroke-dasharray:1; animation:mkDraw 1.6s var(--mk-ease) calc(var(--d,0ms) + .2s) backwards; }
+
+/* ---------- LOCATION: 3D card reveal + animated route map inside each card ---------- */
+body.mk-on #location .loc-grid > .detail-card.cr.is-in{ animation:mkCardL 1.5s var(--mk-ease) var(--d,0ms) backwards; transform-origin:100% 50%; }
+body.mk-on #location .loc-grid > .detail-card.cr.is-in[data-rv="right"]{ animation-name:mkCardR; transform-origin:0 50%; }
+@media (max-width:600px){
+  body.mk-on #location .loc-grid > .detail-card.cr.is-in, body.mk-on #location .loc-grid > .detail-card.cr.is-in[data-rv="right"]{ animation-name:mkCardUp; transform-origin:50% 100%; }
+}
+.loc-grid > .detail-card{ position:relative; }
+.mk-map{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; border-radius:var(--radius-md,26px); opacity:.6; }
+.loc-grid > .detail-card > *:not(.mk-map){ position:relative; z-index:1; }
+.mk-map .g{ stroke:rgba(199,154,75,.22); stroke-width:.6; fill:none; }
+.mk-map .r{ stroke:rgba(199,154,75,.75); stroke-width:1.6; fill:none; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; }
+.mk-map .pin{ fill:#C79A4B; opacity:0; }
+.mk-map .dot{ fill:#FBF8F1; }
+.mk-map .ring{ fill:none; stroke:rgba(var(--mk-g),.95); stroke-width:1.2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.detail-card.is-in .mk-map .r{ animation:mkDraw 2.6s var(--mk-ease) calc(var(--d,0ms) + .5s) forwards; }
+.detail-card.is-in .mk-map .pin{ animation:mkDrop 1s var(--mk-ease) calc(var(--d,0ms) + 2s) forwards; }
+.detail-card.is-in .mk-map .ring{ animation:mkRing 2.6s ease-out calc(var(--d,0ms) + 2.8s) infinite; }
+body:not(.mk-on) .mk-map .r{ stroke-dashoffset:0; } body:not(.mk-on) .mk-map .pin{ opacity:1; }
+
+/* ---------- SPONSORS: perspective card entrance, glowing avatars, 3D tilt ---------- */
+body.mk-on .mk-i{ opacity:0; }
+body.mk-on .mk-i.mk-in{ opacity:1; }
+body.mk-on .mk-i.mk-quiet{ animation:none !important; opacity:1 !important; }
+body.mk-on .sponsor-card.mk-in{ animation:mkCard 1.2s var(--mk-ease) var(--d,0ms) backwards; transform-origin:50% 0; }
+@keyframes mkAvatar{ 0%,100%{ box-shadow:0 0 0 0 rgba(var(--mk-g),0); } 50%{ box-shadow:0 0 0 5px rgba(var(--mk-g),.28), 0 0 16px rgba(var(--mk-g),.6); } }
+body.mk-on .sponsor-card.mk-in .sponsor-avatar{ animation:mkAvatar 4s ease-in-out calc(var(--d,0ms) + 1.4s) infinite; }
+
+/* ---------- GIFTS: floating cards ---------- */
+body.mk-on .gift-card.mk-in{
+  animation:mkGiftIn 1.3s var(--mk-ease) var(--d,0ms) backwards, mkFloat var(--fd,7s) ease-in-out calc(var(--d,0ms) + 1.3s) infinite;
+}
+body.mk-on .gift-card.mk-in:hover, body.mk-on .gift-card.mk-in:focus-within{ animation-play-state:running,paused; }
+body.mk-on .gift-card.mk-in.mk-quiet{ animation:mkFloat var(--fd,7s) ease-in-out infinite !important; }
+
+/* tilt (desktop pointer) — vars are set by the script */
+@media (hover:hover) and (pointer:fine){
+  body.mk-on .gift-card, body.mk-on .sponsor-card:not(.responded){
+    transform:perspective(800px) translateY(var(--ty,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  }
+  body.mk-on .gift-card:hover, body.mk-on .sponsor-card:not(.responded):hover{ --ty:-5px; }
+}
+
+/* ---------- RSVP + GUESTBOOK: form entrance, staggered fields, glow ---------- */
+body.mk-on :is(#rsvp,#guestbook) .rsvp-form.cr.is-in{ animation:mkFormIn 1.5s var(--mk-ease) var(--d,0ms) backwards; transform-origin:50% 100%; }
+body.mk-on :is(#rsvpForm,#guestbookForm).is-in > *{ animation:mkField .9s var(--mk-ease) calc(var(--d,0ms) + 350ms + var(--n,0) * 110ms) backwards; }
+#rsvpForm > :nth-child(1), #guestbookForm > :nth-child(1){ --n:1; }
+#rsvpForm > :nth-child(2), #guestbookForm > :nth-child(2){ --n:2; }
+#rsvpForm > :nth-child(3), #guestbookForm > :nth-child(3){ --n:3; }
+#rsvpForm > :nth-child(4), #guestbookForm > :nth-child(4){ --n:4; }
+#rsvpForm > :nth-child(5), #guestbookForm > :nth-child(5){ --n:5; }
+.mk-glow{
+  position:absolute; inset:-3px; border-radius:inherit; z-index:-1; pointer-events:none; opacity:0;
+  box-shadow:0 0 52px 8px rgba(var(--mk-g),.5); animation:mkPulse 5.2s ease-in-out infinite;
+}
+#rsvp [data-c="rsvpDeadline"]{ color:var(--gold); animation:mkTextGlow 4.2s ease-in-out infinite; }
+body.mk-on .field input:focus, body.mk-on .field select:focus, body.mk-on .field textarea:focus{
+  box-shadow:0 0 0 3px rgba(199,154,75,.16), 0 0 20px rgba(var(--mk-g),.4); transition:box-shadow .4s ease;
+}
+
+/* ---------- GUESTBOOK: messages are written onto the page ---------- */
+body.mk-on .guestbook-entry.mk-in{ animation:mkMsg 1.15s var(--mk-ease) var(--d,0ms) backwards; }
+body.mk-on .guestbook-entry.mk-in::before{ animation:cinePop 1s var(--mk-ease) calc(var(--d,0ms) + .45s) backwards; }
+
+/* ---------- THANK YOU: cinematic finale ---------- */
+.mk-ty{ position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:0; transition:opacity 2s ease; }
+#thankyou.mk-vis .mk-ty{ opacity:1; }
+.mk-halo{
+  position:absolute; left:50%; top:46%; width:90vmin; height:90vmin; margin:-45vmin 0 0 -45vmin; border-radius:50%;
+  z-index:1; pointer-events:none; opacity:0; scale:.4;
+  background:radial-gradient(closest-side, rgba(var(--mk-g),.55), rgba(var(--mk-g),.16) 55%, transparent 75%);
+  transition:opacity 2.4s ease, scale 3.2s var(--mk-ease);
+}
+#thankyou.cine-seen .mk-halo{ opacity:1; scale:1; }
+.mk-rays{
+  position:absolute; left:50%; top:46%; width:150vmax; height:150vmax; margin:-75vmax 0 0 -75vmax; z-index:1; pointer-events:none; opacity:0;
+  background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,236,190,0) 0 7deg, rgba(255,236,190,.2) 9deg, rgba(255,236,190,0) 12deg);
+  -webkit-mask-image:radial-gradient(closest-side, #000 8%, transparent 70%); mask-image:radial-gradient(closest-side, #000 8%, transparent 70%);
+  animation:mkSpin 150s linear infinite; animation-play-state:paused; transition:opacity 3s ease 1s;
+}
+#thankyou.mk-vis .mk-rays{ opacity:.55; animation-play-state:running; }
+body.mk-on #thankyou h2.cr.is-in{
+  animation:mkFinale 2.4s var(--mk-ease) var(--d,0ms) backwards, cineSheen 3s ease-in-out calc(var(--d,0ms) + 1.6s) backwards;
+}
+body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) var(--d,0ms) backwards; }
+#thankyou .container{ position:relative; z-index:2; }
+
+/* ---------- phones: lighter ---------- */
+@media (max-width:900px),(pointer:coarse){
+  .mk-rays{ display:none; }
+  .mk-wash{ transition:opacity 2s ease 1s; }
+}
+@media (prefers-reduced-motion:reduce){
+  .mk-w, .mk-ty, .mk-rays, .mk-halo, .mk-streak, .mk-glow, .mk-wash{ display:none !important; }
+  #countdown .cd-box::after{ display:none; }
+}
+</style>
+
 </head>
 <body class="gate-locked">
 
@@ -3852,7 +4043,7 @@ if (new URLSearchParams(location.search).has('edit')) {
         })
       };
       const bokehSprite = rgb => sprite(128, (g, r) => radial(g, r, [[0, 'rgba(' + rgb + ',.30)'], [.72, 'rgba(' + rgb + ',.42)'], [.86, 'rgba(' + rgb + ',.62)'], [1, 'rgba(' + rgb + ',0)']]));
-      const BOKEH = ['255,214,140', '255,238,200', '244,192,206', '208,226,176'].map(bokehSprite);
+      const BOKEH = ['255,214,140', '255,238,200', '240,208,150', '255,226,170'].map(bokehSprite);
 
       /* build the three depth tiers: bokeh (near, soft) · flakes · dust */
       const P = [];
@@ -3868,6 +4059,13 @@ if (new URLSearchParams(location.search).has('edit')) {
       for (let i = 0; i < pick(CINE_CONFIG.dust); i++) {
         const z = rnd(.1, 1), star = Math.random() < .22;
         P.push({ k: star ? 's' : 'd', z, x: rnd(0, cw), y: rnd(0, ch), s: star ? rnd(12, 22) : lerp(5, 11, z), vy: -rnd(2, 9) * z, sw: rnd(4, 14), ph: rnd(0, 6.28), sp: rnd(.6, 1.6), a: rnd(.6, 1), spr: star ? S.star : S.glow });
+      }
+      /* Mickey-silhouette sparks drifting through the depth field */
+      const mickSpr = sprite(64, g => { const gr = g.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, '#FFF1C9'); gr.addColorStop(1, '#D9AE62'); g.fillStyle = gr;
+        [[32, 38, 15], [14, 17, 9], [50, 17, 9]].forEach(c => { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 7); g.fill(); }); });
+      for (let i = 0; i < (mobile ? 3 : 6); i++) {
+        const z = rnd(.3, .9);
+        P.push({ k: 'm', z, x: rnd(0, cw), y: rnd(0, ch), s: lerp(14, 28, z), vy: rnd(5, 14) * (.4 + z), sw: rnd(10, 26), ph: rnd(0, 6.28), sp: rnd(.2, .5), a: rnd(.3, .5), spr: mickSpr });
       }
       P.sort((a, b) => (a.k === 'b' ? -1 : 0) - (b.k === 'b' ? -1 : 0) || a.z - b.z);   // bokeh first, then by depth
 
@@ -3926,6 +4124,220 @@ if (new URLSearchParams(location.search).has('edit')) {
       };
       schedule();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); schedule(); } });
+    }
+  }
+})();
+</script>
+
+<script id="mickey-cinema-js">
+/* ==========================================================================
+   MICKEY CINEMA LAYER — scene choreography (additive; touches no content,
+   forms, Firebase code or edit mode). Skipped entirely for reduced motion.
+   ========================================================================== */
+(function(){
+  'use strict';
+  const doc = document, body = doc.body;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const small = innerWidth < 700;
+  const $ = (s, c) => (c || doc).querySelector(s);
+  const $$ = (s, c) => Array.from((c || doc).querySelectorAll(s));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const hasIO = 'IntersectionObserver' in window;
+  const NS = 'http://www.w3.org/2000/svg';
+  body.classList.add('mk-on');
+
+  /* ---------- 1 · shared Mickey mark + colour-grade wash ---------- */
+  const defs = doc.createElement('div'); defs.className = 'mk-defs'; defs.setAttribute('aria-hidden', 'true');
+  defs.innerHTML = '<svg width="0" height="0"><defs><linearGradient id="mkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1DDA8"/><stop offset="1" stop-color="#B8914F"/></linearGradient>' +
+    '<symbol id="mkMark" viewBox="0 0 100 90"><g fill="url(#mkG)"><circle cx="50" cy="58" r="27"/><circle cx="20" cy="22" r="16"/><circle cx="80" cy="22" r="16"/></g></symbol></defs></svg>';
+  body.appendChild(defs);
+  const wash = doc.createElement('div'); wash.className = 'mk-wash'; wash.setAttribute('aria-hidden', 'true'); body.appendChild(wash);
+  const TINT = { hero:'rgba(240,222,184,.10)', countdown:'rgba(246,232,200,.16)', gallery:'rgba(228,200,150,.14)', details:'rgba(214,180,120,.15)',
+    location:'rgba(244,236,214,.18)', sponsors:'rgba(222,190,130,.15)', gifts:'rgba(246,234,208,.17)', rsvp:'rgba(210,172,110,.15)',
+    guestbook:'rgba(244,232,206,.17)', thankyou:'rgba(200,160,90,.17)' };
+
+  const secs = $$('section').filter(s => !s.closest('template'));
+  const byId = id => secs.find(s => s.id === id);
+  const mkEl = (cls, css) => { const w = doc.createElement('i'); w.className = 'mk-w ' + cls; w.setAttribute('aria-hidden', 'true'); w.style.cssText = css;
+    w.innerHTML = '<svg viewBox="0 0 100 90"><use href="#mkMark"/></svg>'; return w; };
+
+  /* silhouettes per scene: [left%, top%, size, parallax depth, opacity] */
+  const MK = {
+    countdown:[[6,16,46,.12,.2],[90,74,34,-.1,.16]], gallery:[[91,10,54,.14,.18],[5,80,38,-.12,.15]],
+    details:[[8,12,40,-.1,.17],[91,82,56,.16,.2]], location:[[90,8,38,.1,.16],[7,86,50,-.14,.2]],
+    sponsors:[[9,10,48,.12,.18],[91,86,36,-.1,.15]], gifts:[[91,12,42,-.12,.16],[6,82,54,.14,.2]],
+    rsvp:[[7,14,44,.1,.17],[90,84,40,-.14,.18]], guestbook:[[91,10,40,-.1,.16],[8,86,48,.12,.2]],
+    thankyou:[[50,15,96,.1,.22],[10,74,44,-.12,.18],[90,68,60,.14,.2]]
+  };
+  const decor = [];
+  Object.keys(MK).forEach(id => { const s = byId(id); if (!s) return;
+    s.__mk = MK[id].map((m, i) => { const w = mkEl('', 'left:' + m[0] + '%;top:' + m[1] + '%;--s:' + m[2] + 'px;--s0:' + m[2] + 'px;--mo:' + m[4] + ';--bd:' + (8 + i * 2.5) + 's;--dl:' + (-i * 3.1) + 's');
+      w.__d = m[3]; s.appendChild(w); return w; });
+    decor.push(s);
+  });
+  const hero = byId('hero');
+  if (hero) {
+    [['left:5%;top:34%;--s:120px;--s0:120px;--mo:.2', 0], ['left:94%;top:68%;--s:90px;--s0:90px;--mo:.18', 1]].forEach(a => {
+      const w = mkEl('hw', a[0] + ';--bd:' + (9 + a[1] * 3) + 's;--dl:' + (-a[1] * 4) + 's'); hero.appendChild(w);
+    });
+    hero.classList.add('mk-vis');
+    const st = doc.createElement('i'); st.className = 'mk-streak'; st.setAttribute('aria-hidden', 'true'); hero.appendChild(st);
+  }
+
+  /* ---------- 2 · drawable icons (pathLength=1 so a single dash trick animates any shape) ---------- */
+  $$('#details .detail-row svg, #location .detail-row svg, .eyebrow-mark svg').forEach(svg => {
+    $$('path,circle,rect,ellipse,line,polyline', svg).forEach(n => n.setAttribute('pathLength', '1'));
+  });
+
+  /* ---------- 3 · location: abstract route map inside each card ---------- */
+  $$('.loc-grid > .detail-card').forEach((card, i) => {
+    const svg = doc.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'mk-map'); svg.setAttribute('viewBox', '0 0 200 120'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); svg.setAttribute('aria-hidden', 'true');
+    const route = i % 2 ? 'M8 104C44 96 62 52 98 62S150 96 178 26' : 'M8 98C40 108 70 70 104 74S154 44 178 26';
+    svg.innerHTML = '<g class="g"><path d="M0 30H200M0 60H200M0 90H200M40 0V120M90 0V120M140 0V120M185 0V120"/></g>' +
+      '<path class="r" pathLength="1" d="' + route + '"/>' +
+      '<g transform="translate(178 28)"><circle class="ring" r="9"/><g class="pin"><path d="M0-17c-6 0-10 4-10 9 0 7 10 17 10 17s10-10 10-17c0-5-4-9-10-9z"/><circle class="dot" cy="-8" r="3.6"/></g></g>';
+    card.appendChild(svg);
+  });
+
+  /* ---------- 4 · RSVP glow ---------- */
+  const rsvpForm = $('#rsvpForm');
+  if (rsvpForm) { const g = doc.createElement('i'); g.className = 'mk-glow'; g.setAttribute('aria-hidden', 'true'); rsvpForm.appendChild(g); }
+
+  /* ---------- 5 · staggered item reveals (also catches cards the other scripts add later) ---------- */
+  const ITEM = '.gallery-item, .sponsor-card, .gift-card, .guestbook-entry';
+  const seen = new Set();
+  const keyOf = el => el.dataset.slug || ((el.querySelector('.gb-name, .gift-name, .sponsor-name') || {}).textContent || '') + ((el.querySelector('.gb-msg') || {}).textContent || '') + (el.className.indexOf('gallery') > -1 ? Math.random() : '');
+  let itemIO = null;
+  if (hasIO) {
+    itemIO = new IntersectionObserver(es => {
+      const hits = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+      hits.forEach((e, i) => {
+        const el = e.target;
+        el.style.setProperty('--d', Math.min(i * 100, 900) + 'ms');
+        el.classList.add('mk-in'); seen.add(el.__mkKey); itemIO.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+  }
+  let giftN = 0;
+  const prep = el => {
+    if (!hasIO || el.__mk) return; el.__mk = 1;
+    el.classList.remove('cr'); delete el.dataset.rv;               // hand over from the generic reveal
+    el.__mkKey = keyOf(el);
+    el.classList.add('mk-i');
+    if (el.matches('.gift-card')) el.style.setProperty('--fd', (6.2 + (giftN++ % 4) * .7).toFixed(1) + 's');
+    if (seen.has(el.__mkKey) && !el.matches('.gallery-item')) { el.classList.add('mk-in', 'mk-quiet'); return; }   // re-rendered, not new
+    itemIO.observe(el);
+  };
+  const scan = root => { if (root.nodeType !== 1) return; if (root.matches(ITEM)) prep(root); $$(ITEM, root).forEach(prep); };
+  scan(body);
+  if (hasIO) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(
+    doc.getElementById('main') || body, { childList: true, subtree: true });
+
+  /* ---------- 6 · scroll scenes: depth parallax, exits, colour grade ---------- */
+  const vis = new Set();
+  secs.forEach(s => { s.__c = $(':scope > .container', s); });
+  if (hasIO) {
+    const visIO = new IntersectionObserver(es => es.forEach(e => {
+      e.target.classList.toggle('mk-vis', e.isIntersecting);
+      e.isIntersecting ? vis.add(e.target) : vis.delete(e.target);
+    }), { rootMargin: '15% 0px' });
+    secs.forEach(s => visIO.observe(s));
+  } else secs.forEach(s => vis.add(s));
+
+  let tick = false, lastActive = '';
+  const update = () => {
+    tick = false;
+    const vh = innerHeight, rows = [];
+    vis.forEach(s => { rows.push([s, s.getBoundingClientRect(), s.__c ? s.__c.getBoundingClientRect() : null]); });
+    let best = 1e9, active = null;
+    for (const [s, r, cr] of rows) {
+      const off = r.top + r.height / 2 - vh / 2;
+      if (s.__mk) for (const w of s.__mk) w.style.translate = '0 ' + clamp(off * w.__d, -110, 110).toFixed(1) + 'px';
+      if (cr && s.id !== 'hero') {
+        const out = clamp(1 - cr.bottom / (vh * .5), 0, 1);               // content leaving through the top
+        const inn = clamp((cr.top - vh * .5) / (vh * .5), 0, 1);          // content arriving from below
+        const c = s.__c, k = Math.max(out, inn);
+        c.style.scale = k > .001 ? (1 - k * .05).toFixed(4) : '';
+        c.style.opacity = out > .001 ? (1 - out * .6).toFixed(3) : '';
+        c.style.translate = out > .001 ? '0 ' + (-out * 28).toFixed(1) + 'px' : '';
+      }
+      const d = Math.abs(off); if (d < best) { best = d; active = s; }
+    }
+    if (active && active.id !== lastActive) { lastActive = active.id; wash.style.setProperty('--mkw', TINT[active.id] || TINT.hero); }
+  };
+  const req = () => { if (!tick) { tick = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  setTimeout(update, 80);
+
+  /* ---------- 7 · 3D tilt on gift / sponsor cards (desktop pointer only) ---------- */
+  if (fine) {
+    let cur = null, raf = 0, ev = null;
+    const reset = el => { if (el) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } };
+    doc.addEventListener('pointermove', e => {
+      ev = e; if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const t = ev.target && ev.target.closest ? ev.target.closest('.gift-card, .sponsor-card:not(.responded)') : null;
+        if (t !== cur) { reset(cur); cur = t; }
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--ry', (((ev.clientX - r.left) / r.width - .5) * 9).toFixed(2) + 'deg');
+        t.style.setProperty('--rx', ((.5 - (ev.clientY - r.top) / r.height) * 7).toFixed(2) + 'deg');
+      });
+    }, { passive: true });
+    doc.documentElement.addEventListener('mouseleave', () => { reset(cur); cur = null; });
+  }
+
+  /* ---------- 8 · THANK YOU finale: halo, rays, rising gold + Mickey sparks ---------- */
+  const ty = byId('thankyou');
+  if (ty) {
+    const halo = doc.createElement('i'); halo.className = 'mk-halo'; halo.setAttribute('aria-hidden', 'true');
+    const rays = doc.createElement('i'); rays.className = 'mk-rays'; rays.setAttribute('aria-hidden', 'true');
+    ty.appendChild(rays); ty.appendChild(halo);
+    const cv = doc.createElement('canvas'); cv.className = 'mk-ty'; cv.setAttribute('aria-hidden', 'true'); ty.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    if (ctx) {
+      let w = 0, h = 0, dpr = 1;
+      const fit = () => { const r = ty.getBoundingClientRect(); if (!r.width) return; dpr = Math.min(devicePixelRatio || 1, 1.5);
+        w = r.width; h = r.height; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      fit(); addEventListener('resize', fit);
+      const sprite = fn => { const c = doc.createElement('canvas'); c.width = c.height = 64; fn(c.getContext('2d')); return c; };
+      const dot = sprite(g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,248,224,1)'); gr.addColorStop(.25, 'rgba(255,214,140,.75)'); gr.addColorStop(1, 'rgba(255,196,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+      const mick = sprite(g => { const gr = g.createLinearGradient(0, 0, 64, 64); gr.addColorStop(0, '#FFF1C9'); gr.addColorStop(1, '#D9AE62'); g.fillStyle = gr;
+        [[32, 38, 15], [14, 17, 9], [50, 17, 9]].forEach(c => { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 7); g.fill(); }); });
+      const N = small ? 34 : 70, P = [];
+      for (let i = 0; i < N; i++) { const m = Math.random() < .14;
+        P.push({ x: rnd(0, 1), y: rnd(0, 1), vy: -rnd(.012, .05), sw: rnd(6, 22), ph: rnd(0, 6.28), sp: rnd(.4, 1.2), s: m ? rnd(12, 22) : rnd(8, 20), a: m ? rnd(.35, .6) : rnd(.45, 1), spr: m ? mick : dot, tw: !m }); }
+      const B = [];
+      const burst = () => { const n = small ? 36 : 70; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-.95, .95), v = rnd(140, 400), m = Math.random() < .12;
+        B.push({ x: w / 2, y: h * .66, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: rnd(1.8, 3.4), s: m ? rnd(14, 24) : rnd(10, 22), spr: m ? mick : dot }); } };
+      let on = false, last = performance.now(), t0 = last, loop = 0, bursted = false;
+      const frame = now => {
+        loop = 0; const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
+        ctx.clearRect(0, 0, w, h);
+        for (const p of P) {
+          p.y += p.vy * dt; if (p.y < -.05) { p.y = 1.05; p.x = rnd(0, 1); }
+          let a = p.a; if (p.tw) a *= .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * p.sp * 2 + p.ph), 2);
+          ctx.globalAlpha = a; const d = p.s * (p.spr === dot ? 2.2 : 1);
+          ctx.drawImage(p.spr, p.x * w + Math.sin(t * p.sp + p.ph) * p.sw - d / 2, p.y * h - d / 2, d, d);
+        }
+        for (let i = B.length - 1; i >= 0; i--) { const b = B[i]; b.life += dt; if (b.life >= b.max) { B.splice(i, 1); continue; }
+          b.vy += 150 * dt; b.vx *= .985; b.vy *= .992; b.x += b.vx * dt; b.y += b.vy * dt;
+          const k = 1 - b.life / b.max; ctx.globalAlpha = k * k; const d = b.s * (b.spr === dot ? 2 : 1) * (.55 + k * .6);
+          ctx.drawImage(b.spr, b.x - d / 2, b.y - d / 2, d, d); }
+        ctx.globalAlpha = 1;
+        if (on && !doc.hidden) loop = requestAnimationFrame(frame);
+      };
+      const start = () => { if (!loop) { last = performance.now(); loop = requestAnimationFrame(frame); } };
+      if (hasIO) {
+        new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; if (on) { fit(); start(); } })).observe(ty);
+        new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !bursted) { bursted = true; setTimeout(burst, 500); } }), { threshold: .45 }).observe(ty);
+      }
+      doc.addEventListener('visibilitychange', () => { if (!doc.hidden && on) start(); });
     }
   }
 })();
