@@ -1,3 +1,33 @@
+# Edit Mode upgrade — edit EVERYTHING (`?edit`)
+
+Same login, same Firebase, same `firestore.rules` (**no rules change needed**). Open `yoursite/index.html?edit`, tap 🎨, log in.
+Every change shows on the page **instantly** (live preview). Press **💾 Save changes** to publish it to all guests. It is stored in Firestore, so it survives refreshes and shows on every device.
+
+| Tab | What you can change |
+|---|---|
+| 📝 **Details** | Event title, date/countdown, church + reception, attire, addresses + Google Maps links, RSVP deadline, thank-you text, signature (unchanged, now with a per-text **Aa** style button) |
+| ✏️ **Texts** | *Every other* title, paragraph, label, button and form placeholder, grouped by section (Gate, Cover, Countdown, Gallery, Event Details, Location, Sponsors, Gifts, RSVP, Guestbook, Thank You). Also the site's own messages: RSVP thank-you / decline / error, Ninong-Ninang thank-you and "Responded" tag, gift button labels, empty-guestbook text, countdown-finished text. Use `{name}` and `{guests}` in messages. |
+| 🖼 **Photos** | Cover picture, baby photo, 8 gallery photos (replace, restore, or 🙈 hide a slot) |
+| 👪 **Ninong/Ninang** | Names (unchanged) |
+| 🎁 **Gifts** | Brands, logos, gift ideas (unchanged) |
+| 💬 **Guestbook** | See the latest 50 messages and 🙈 hide / 👁 show any of them. Hidden messages stay in Firestore but no longer appear on the page. |
+| 🎨 **Design** | **Fonts** (headings, accent, body, signature; 18 Google fonts) · overall **text size** · **theme colors** (gold, text, cream background, pink/lavender/yellow/blue) · **buttons** (3 button types: color, text color, corner shape) · **card** color and corners · per-**section design**: show/hide the section, background color, title color, text color, alignment, spacing above/below, flowers & stars on/off |
+| 🌄 **Backgrounds** | Background picture per section (unchanged) |
+
+**Aa** next to any text = color, size (60–200%), bold, italic for just that text. **↺** puts it back.
+**👆 Pick on page** (top of the panel): tap any text, photo, sponsor, gift, guestbook entry or section on the page and the panel jumps to its editor.
+**▾** minimizes the panel so you can see the whole page. On phones the panel sits at the bottom so the page stays visible above it.
+✕ / blank box = back to the original. A hidden section is shown dimmed (red dashed outline) while you are in `?edit`, and is really hidden for guests (its dot in the side navigation is hidden too).
+
+## Notes
+- Where it is stored: `siteContent/main` -> `data` (`t` texts, `s` design, `hideGb`, `hideGal`). Photos and backgrounds are stored the same way as before.
+- Texts are matched to the page by section + tag + position. If you later add or remove text blocks directly in `index.html`, the saved edit for a *later* text in that same section and tag could shift; re-check the Texts tab after structural edits.
+- A solid background color from 🎨 Design replaces the section's default picture; a picture uploaded in 🌄 Backgrounds always wins.
+- Not editable here (still files/code): `hero-video.mp4`, `lullaby-music.mp3`, the Good-to-know (FAQ) block (it is built automatically from your details), and the GCash/payment settings at the top of `<script id="p4-script">`.
+- The hide-guestbook feature hides messages on the page; it does not delete them (the Firestore rules intentionally forbid deleting). Delete in the Firebase Console if you need them gone.
+
+---
+
 # Paano mag-edit ng BUONG invitation (`?edit`)
 
 1. Buksan ang site na may `?edit` sa dulo ng link, hal. `https://yoursite.com/index.html?edit`
