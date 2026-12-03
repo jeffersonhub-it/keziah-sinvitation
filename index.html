@@ -3031,6 +3031,10 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
 .sp-submit{width:100%;min-height:52px;border:0;border-radius:999px;cursor:pointer;font:700 .78rem var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#C9A76A,#A97F3A);box-shadow:0 12px 24px -12px rgba(143,108,46,.8);transition:filter .2s,transform .15s,opacity .2s}
 .sp-submit:hover:not(:disabled){filter:brightness(1.05)}.sp-submit:active:not(:disabled){transform:scale(.98)}
 .sp-submit:disabled{opacity:.5;cursor:not-allowed}
+.sp-verify{margin:0 0 6px}
+.sp-verify[hidden],.sp-after[hidden]{display:none}
+.sp-input{width:100%;box-sizing:border-box;min-height:50px;padding:12px 16px;border:1px solid rgba(184,145,79,.55);border-radius:14px;background:#fffdf8;color:var(--ink);font:500 1rem var(--serif);text-align:center;margin:0 0 12px}
+.sp-input:focus{outline:3px solid rgba(184,145,79,.35);outline-offset:1px}
 .sp-note{margin:12px 0 0;font-size:.78rem;color:var(--ink-soft)}
 .sp-done{display:none;padding:10px 4px 6px}
 .sp-done svg{width:54px;height:54px;color:var(--gold);margin-bottom:8px}
@@ -3398,6 +3402,12 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
           <div class="sp-role" id="spRole"></div>
           <h3 class="sp-name" id="spName"></h3>
           <p class="sp-sub" id="spSub">Will you be joining us?</p>
+          <div class="sp-verify" id="spVerify">
+            <input type="text" class="sp-input" id="spNameIn" placeholder="Type your full name" autocomplete="off" autocapitalize="words" maxlength="80" aria-label="Type your full name">
+            <p class="sp-err" id="spVErr" role="alert"></p>
+            <button type="button" class="sp-submit" id="spContinue">Continue</button>
+          </div>
+          <div class="sp-after" id="spAfter">
           <div class="sp-q" data-q="church">
             <div class="sp-q-label">Church Ceremony</div>
             <div class="sp-choice" role="radiogroup" aria-label="Church Ceremony">
@@ -3415,6 +3425,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
           <p class="sp-err" id="spErr" role="alert"></p>
           <button type="button" class="sp-submit" id="spSubmit" disabled>Submit</button>
           <p class="sp-note" id="spNote">You can only reply once, so please choose carefully.</p>
+          </div>
         </div>
         <div class="sp-done" aria-live="polite">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
@@ -3428,6 +3439,37 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
     const submitBtn = $m('spSubmit'), errEl = $m('spErr');
     let current = null, lastFocus = null, busy = false;
     const pick = { church: null, reception: null };
+    const vBox = $m('spVerify'), aBox = $m('spAfter'), nameIn = $m('spNameIn'), vErr = $m('spVErr'), contBtn = $m('spContinue');
+    let tries = 0, lockUntil = 0;
+    const SUFFIX = /^(jr|sr|ii|iii|iv|v)$/;
+    const toks = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+    function nameMatches(typed, official){
+      const t = toks(typed), o = toks(official).filter(w => !SUFFIX.test(w));
+      if (t.length < 2 || o.length < 2) return t.join(' ') === toks(official).join(' ') && t.length > 0;
+      return t.includes(o[0]) && t.includes(o[o.length - 1]);          // first + last name must both be there
+    }
+    function showStep(verified){
+      vBox.hidden = verified; aBox.hidden = !verified;
+      if (current) current.verified = verified;
+    }
+    function tryVerify(){
+      if (!current) return;
+      const wait = lockUntil - Date.now();
+      if (wait > 0){ vErr.textContent = 'Too many tries. Please wait ' + Math.ceil(wait / 1000) + ' seconds.'; vErr.classList.add('show'); return; }
+      if (nameMatches(nameIn.value, current.name)){
+        tries = 0; vErr.classList.remove('show');
+        $m('spSub').textContent = 'Hi, ' + (toks(current.name)[0] || '').replace(/^./, c => c.toUpperCase()) + '! Will you be joining us?';
+        showStep(true);
+        setTimeout(() => (modal.querySelector('.sp-opt:not(:disabled)') || modal.querySelector('.sp-x')).focus({ preventScroll: true }), 40);
+      } else {
+        tries++;
+        if (tries >= 5){ lockUntil = Date.now() + 30000; tries = 0; vErr.textContent = 'Too many tries. Please wait 30 seconds.'; }
+        else vErr.textContent = "That doesn't match this invitation. Please type the full name shown on the card you tapped.";
+        vErr.classList.add('show');
+      }
+    }
+    contBtn.addEventListener('click', tryVerify);
+    nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); tryVerify(); } });
 
     function setChoice(q, v, locked){
       pick[q] = v;
@@ -3454,9 +3496,12 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
         $m('spSub').textContent = 'Your reply has been recorded. Thank you!';
         $m('spNote').textContent = 'Replies are final. To change yours, please contact the family directly.';
         submitBtn.hidden = true;
+        showStep(true);
       } else {
         setChoice('church', null, false); setChoice('reception', null, false);
-        $m('spSub').textContent = 'Will you be joining us?';
+        nameIn.value = ''; vErr.classList.remove('show');
+        $m('spSub').textContent = 'To make sure it\'s really you, please type your full name.';
+        showStep(false);
         $m('spNote').textContent = 'You can only reply once, so please choose carefully.';
         submitBtn.hidden = false;
       }
@@ -3465,7 +3510,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
       modal.classList.add('open');
       document.documentElement.style.overflow = 'hidden';
       dlg.scrollTop = 0;
-      setTimeout(() => (modal.querySelector('.sp-opt:not(:disabled)') || modal.querySelector('.sp-x')).focus({ preventScroll: true }), 60);
+      setTimeout(() => (!vBox.hidden ? nameIn : (modal.querySelector('.sp-opt:not(:disabled)') || modal.querySelector('.sp-x'))).focus({ preventScroll: true }), 60);
     }
     function closeModal(){
       modal.classList.remove('open');
@@ -3486,7 +3531,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
       if (!modal.classList.contains('open')) return;
       if (e.key === 'Escape') { closeModal(); return; }
       if (e.key === 'Tab') {                         // keep focus inside the dialog
-        const f = [...dlg.querySelectorAll('button:not(:disabled):not([hidden])')].filter(el => el.offsetParent !== null);
+        const f = [...dlg.querySelectorAll('button:not(:disabled):not([hidden]), input')].filter(el => el.offsetParent !== null);
         if (!f.length) return;
         const first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -3559,7 +3604,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
 
     /* ---------- submit ---------- */
     submitBtn.addEventListener('click', async () => {
-      if (!current || busy) return;
+      if (!current || busy || !current.verified) return;
       if (answers.has(current.slug)) { showErr('This name already has a reply recorded.'); return; }
       if (!pick.church || !pick.reception) { showErr('Please choose YES or NO for both the Church Ceremony and the Reception.'); return; }
       busy = true; showErr(''); submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
@@ -3968,7 +4013,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   async function saveImg(k, dataUrl){
     imgs[k] = dataUrl; applyImage(k); refresh();
     try { await setDoc(doc(db, 'siteContent', 'img_' + k), { img: dataUrl || null, updatedAt: serverTimestamp() }); say('Saved ✓ — every guest can see it now.'); }
-    catch(e){ say('Only previewed on this device. Could not save online — log in again or check the Firestore rules (see EDIT-MODE.md).'); console.warn(e); }
+    catch(e){ say('Could not save online [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. Only previewed on this device.'); console.warn(e); }
   }
   function photoRow(k, label){
     const on = safeImg(imgs[k]);
@@ -3990,7 +4035,7 @@ if (new URLSearchParams(location.search).has('edit')) {
       dirty = false; saveBtn.classList.remove('dirty');
       try { localStorage.setItem('kz_content_v2', JSON.stringify(data)); } catch(e){}
       say('Saved ✓ — every guest can see it now.');
-    } catch(e){ say('Could not save online — log in again or check the Firestore rules (see EDIT-MODE.md). Only previewed on this device.'); console.warn(e); }
+    } catch(e){ say('Could not save online [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. Only previewed on this device.'); console.warn(e); }
   }
   saveBtn.onclick = saveMain;
 
@@ -4110,7 +4155,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   async function saveBg(id, d){
     cache[id] = d; applyBg(id, d); refresh();
     try { await setDoc(doc(db, 'siteBackgrounds', id), { img: d.img || null, fit: d.fit || 'fill', color: d.color || null, updatedAt: serverTimestamp() }); say('Saved ✓ — every guest can see it now.'); }
-    catch(e){ say('Only previewed on this device. Could not save online — log in again or check the Firestore rules (see EDIT-MODE.md).'); console.warn(e); }
+    catch(e){ say('Could not save online [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. Only previewed on this device.'); console.warn(e); }
   }
   function renderBgTab(){
     const wrap = h('div', null, h('div', { class: 'ed-note', text: 'Background ng bawat section. Fill = pupunuin ang section; Fit height = buong taas ng image.' }));
