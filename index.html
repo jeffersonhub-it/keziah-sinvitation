@@ -1435,6 +1435,16 @@ footer{font-family:var(--sans);font-size:.56rem;letter-spacing:.3em;color:var(--
 }
 .hero .poster-frame .video-wrap video{ object-fit:contain; }
 .hero .poster-frame .video-caption{ text-align:center; padding-top:12px; }
+
+/* ---------- INSTANT OPEN: fast envelope -> invitation hand-off, no heavy blur on the video ---------- */
+.entry-gate{ transition:opacity .45s ease, visibility .45s ease, scale .6s var(--cine-ease) !important; }
+.envelope-trigger.is-active .envelope-flap{ animation-duration:.4s !important; }
+.hero.reveal-in{ animation-duration:.45s !important; }
+@keyframes mkPosterIn{ from{ opacity:0; transform:translateY(16px) scale(.985); } to{ opacity:1; transform:none; } }
+body.cine-live .poster-frame{ animation:mkPosterIn .5s var(--cine-ease) both; }
+body.cine-live .poster-frame .video-caption{ animation:cineFade .6s ease .1s backwards; }
+body.cine-live .mk-streak{ animation-delay:.1s; }
+.poster-frame .video-wrap video{ will-change:transform; transform:translateZ(0); }
 </style>
 <style id="cinematic-layer">
 /* ==========================================================================
@@ -2616,12 +2626,12 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
 
       // Step 2 — once the envelope has finished opening, the whole gate dissolves and
       // the invitation gently fades/zooms into view underneath it.
-      const revealDelay = prefersReducedMotion ? 150 : 1400;
+      const revealDelay = prefersReducedMotion ? 150 : 450;   // was 1400 — instant response to the tap
       setTimeout(() => {
         document.body.classList.remove('gate-locked');
         gate.classList.add('is-hidden');
         if (hero) hero.classList.add('reveal-in');
-        setTimeout(() => { gate.style.display = 'none'; }, prefersReducedMotion ? 100 : 1100);
+        setTimeout(() => { gate.style.display = 'none'; }, prefersReducedMotion ? 100 : 500);
       }, revealDelay);
     }, { once: true });
 
@@ -4357,5 +4367,15 @@ if (new URLSearchParams(location.search).has('edit')) {
 })();
 </script>
 
+<script>
+/* instant video: start decoding on first touch, and play the moment the envelope is tapped */
+(function(){
+  var v=document.querySelector('.poster-frame video'), b=document.getElementById('openInvitationBtn'); if(!v) return;
+  var go=function(){ try{ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} };
+  document.addEventListener('pointerdown', go, {once:true, passive:true});
+  if(b) b.addEventListener('click', go);
+  v.addEventListener('canplay', go, {once:true});
+})();
+</script>
 </body>
 </html>
