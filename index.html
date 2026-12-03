@@ -4370,15 +4370,14 @@ if (new URLSearchParams(location.search).has('edit')) {
 
 <style id="p3-style">
 /* ===== Phase 3 polish: gold foil, gate title reveal, timeline, lightbox, SVG music icon ===== */
-:root{ --p3-foil:linear-gradient(100deg,#8A6A2D 0%,#B8914F 28%,#F0DDA6 46%,#C9A257 60%,#8A6A2D 100%); }
+:root{ --p3-foil:linear-gradient(100deg,#7A5A22 0%,#9A7430 35%,#B58B3E 50%,#8A6A2D 72%,#7A5A22 100%); }
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .entry-gate-title,.section-title,#countdown .cd-box .num{
+  .entry-gate-title,.section-title{
     background-image:var(--p3-foil); background-size:220% 100%; background-position:0 0;
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent; text-shadow:none !important;   /* keep `color` intact: other layers' gradients use currentColor */
   }
   h2.section-title.cr.is-in{ background-image:var(--p3-foil); background-size:220% 100%; }
-  body.mk-on #countdown .cd-box .num{ text-shadow:none !important; }
   /* the one orchestrated moment: title is written in left-to-right, then a single light sweep */
   .entry-gate-title{
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%); mask-image:linear-gradient(90deg,#000 0,#000 40%,transparent 60%);
@@ -4560,7 +4559,7 @@ if (new URLSearchParams(location.search).has('edit')) {
 .p4-pay p{ margin:4px 0; }
 .p4-pay img{ display:block; width:min(220px,70%); margin:12px auto; border:6px solid #fff; border-radius:6px; box-shadow:0 8px 20px rgba(58,50,43,.18); }
 .p4-pay .p4-num{ font:600 1.15rem/1.3 var(--sans,system-ui); letter-spacing:.04em; }
-.faq{ padding:clamp(48px,10vw,80px) 0; }
+.faq{ padding:clamp(48px,10vw,80px) 0 clamp(64px,14vw,110px); background:#faeaeb url('images/bg-details.jpg') center/cover no-repeat; }
 .faq[hidden]{ display:none; }
 .p4-faq{ max-width:640px; margin:0 auto; }
 .p4-faq details{ border-bottom:1px solid rgba(184,145,79,.35); padding:4px 0; }
