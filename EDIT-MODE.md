@@ -1,7 +1,7 @@
 # Paano mag-edit ng BUONG invitation (`?edit`)
 
 1. Buksan ang site na may `?edit` sa dulo ng link, hal. `https://yoursite.com/index.html?edit`
-2. Pindutin ang 🎨 sa kanang-ibaba at ilagay ang passcode (default: `keziah2026`).
+2. Pindutin ang 🎨 sa kanang-ibaba at ilagay ang passcode (bago: `Kz15LQHGN7`).
    Palitan ito: hanapin ang `EDIT_PASS` sa `index.html`.
 3. May 5 tabs:
 
@@ -22,29 +22,9 @@ Mga tip:
 - Hindi mae-edit dito: ang video (`hero-video.mp4`) at ang lullaby (`lullaby-music.mp3`) — palitan ang mga file na iyon mismo.
 
 ## One-time setup: Firestore rules
-Firebase Console -> Firestore Database -> Rules. Idagdag ito sa loob ng `match /databases/{database}/documents { ... }`
-(**kailangan na ang pangalawang block (`siteContent`) para ma-save ang mga bagong edits**):
-
-```
-match /siteBackgrounds/{id} {
-  allow read: if true;
-  allow write: if id in ['gate','hero','countdown','gallery','details','location','sponsors','gifts','rsvp','guestbook','thankyou']
-    && request.resource.data.keys().hasOnly(['img','fit','color','updatedAt'])
-    && (request.resource.data.img == null
-        || (request.resource.data.img is string && request.resource.data.img.size() < 950000));
-}
-
-match /siteContent/{id} {
-  allow read: if true;
-  allow write: if (id == 'main'
-        && request.resource.data.keys().hasOnly(['data','updatedAt'])
-        && request.resource.data.data is map)
-    || (id.matches('img_[a-z0-9_]+')
-        && request.resource.data.keys().hasOnly(['img','updatedAt'])
-        && (request.resource.data.img == null
-            || (request.resource.data.img is string && request.resource.data.img.size() < 950000)));
-}
-```
+Buksan ang file na **`firestore.rules`** (kasama sa folder na ito), kopyahin ang BUONG laman,
+at i-paste sa Firebase Console -> Firestore Database -> Rules (burahin muna ang luma), tapos pindutin ang **Publish**.
+Sakop nito ang lahat: hearts, visitor counter, RSVP, guestbook, Ninong/Ninang RSVP, at ang edit mode (backgrounds, texts, photos).
 
 ## Mga paalala
 - Ang passcode ay panakip lang laban sa aksidente (nakikita ito sa source code). Hindi ito totoong seguridad — ang rules sa itaas ay bukas para sa sinumang makakaalam ng Firestore config, kaya ang pinakaligtas na paraan ay huwag ibahagi ang `?edit` link. (Ang lahat ng text na galing sa Firestore ay ligtas na ipinapakita bilang plain text.)
