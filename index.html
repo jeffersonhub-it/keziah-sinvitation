@@ -1251,6 +1251,19 @@ body.ics-on .music-toggle{z-index:10100}
   .ics-flower{width:110px}
 }
 @media (prefers-reduced-motion:reduce){.ics,.ics.is-leaving{transition:opacity .3s ease}.ics-flower,.ics-petals i,.ics-glow,.ics-float.is-float,.ics-floor.is-float{animation:none!important}.ics-petals{display:none}.ics-continue{transition:opacity .3s ease;transform:none}}
+
+#bgEditPanel .rs-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#bgEditPanel .rs-box{border:1px solid rgba(184,145,79,.4);border-radius:12px;padding:8px 10px;background:#fff;text-align:center;line-height:1.25}
+#bgEditPanel .rs-box b{display:block;font-size:1.25rem;color:var(--gold-text,#8a6a2f)}
+#bgEditPanel .rs-box small{color:var(--ink-soft)}
+#bgEditPanel .rs-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid rgba(184,145,79,.3);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}
+#bgEditPanel .rs-row strong{flex:1 1 100%}
+#bgEditPanel .rs-chip{padding:2px 9px;border-radius:999px;font-size:.74rem;border:1px solid transparent}
+#bgEditPanel .rs-chip.y{background:#e6f5ea;color:#2c6b3f;border-color:#bfe0c8}
+#bgEditPanel .rs-chip.n{background:#fdeaea;color:#a03030;border-color:#f0c4c4}
+#bgEditPanel .rs-chip.r{background:#f4eee2;color:#6f6256}
+#bgEditPanel .rs-time{margin-left:auto;color:var(--ink-soft);font-size:.72rem}
+#bgEditPanel .rs-wait{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 /* edit-mode panel: tabs + fields */
 #bgEditPanel .ed-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 6px}
 #bgEditPanel .ed-tabs button{padding:5px 9px;font-size:.74rem}
@@ -3788,7 +3801,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
      collection "siteContent"      -> doc "main" (texts + lists), docs "img_<key>" (photos)
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['gallery','Gallery','gallery'],['details','Event Details','details'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
@@ -4317,6 +4330,61 @@ if (new URLSearchParams(location.search).has('edit')) {
     return wrap;
   }
 
+  /* --- tab: Responses (who answered "Confirm Your Attendance") — realtime, read-only --- */
+  const resp = { sp: [], guests: [], spErr: null, gErr: null, started: false, loaded: false };
+  const slugOf = str => String(str || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-+|-+$)/g, '').slice(0, 60) || 'sponsor';
+  const tsOf = v => { try { return v && v.toDate ? v.toDate() : null; } catch(e){ return null; } };
+  const fmtTime = d => d ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'ngayon lang';
+  const respCount = () => resp.sp.length + resp.guests.length;
+  const respChanged = () => { if (!typing()) refresh(); };
+  function startResponses(){
+    if (resp.started || !db || !authUser) return; resp.started = true;
+    onSnapshot(collection(db, 'sponsorRSVP'), snap => {
+      resp.sp = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((tsOf(b.respondedAt) || new Date()) - (tsOf(a.respondedAt) || new Date())));
+      resp.spErr = null; resp.loaded = true; respChanged();
+    }, e => { resp.spErr = e.code || e.message; resp.loaded = true; respChanged(); });
+    onSnapshot(query(collection(db, 'rsvp'), orderBy('createdAt', 'desc')), snap => {
+      resp.guests = snap.docs.map(d => ({ id: d.id, ...d.data() })); resp.gErr = null; respChanged();
+    }, e => { resp.gErr = e.code || e.message; respChanged(); });
+  }
+  const chip = (cls, text) => h('span', { class: 'rs-chip ' + cls, text });
+  const yn = (v, yes, no) => v === 'yes' ? chip('y', yes) : v === 'no' ? chip('n', no) : chip('r', '—');
+  function renderResponsesTab(){
+    startResponses();
+    const wrap = h('div');
+    wrap.append(h('div', { class: 'ed-note', text: 'Mga sagot mula sa “Confirm Your Attendance” (Sponsors section). Real-time ito — kusang nagbabago kapag may bagong sumagot.' }));
+    if (!authUser) return (wrap.append(h('div', { class: 'ic-msg err', text: 'Mag-login muna para makita ang mga sagot.' })), wrap);
+    if (!resp.loaded) return (wrap.append(h('div', { class: 'ed-note', text: 'Nilo-load ang mga sagot…' })), wrap);
+    if (resp.spErr) wrap.append(h('div', { class: 'ic-msg err', text: 'Hindi ma-load ang mga sagot ng Ninong/Ninang [' + resp.spErr + '].' }));
+    const sp = resp.sp, guests = resp.guests;
+    const list = sponsorList(), answered = new Set(sp.map(x => x.id));
+    const pending = list.filter(x => !answered.has(slugOf(x.name)));
+    const cnt = (arr, k, v) => arr.filter(x => x[k] === v).length;
+    const box = (n, label) => h('div', { class: 'rs-box' }, h('b', { text: String(n) }), h('small', { text: label }));
+    wrap.append(h('div', { class: 'rs-sum' },
+      box(sp.length + ' / ' + list.length, 'Ninong/Ninang na sumagot'),
+      box(pending.length, 'Hindi pa sumasagot'),
+      box(cnt(sp, 'church', 'yes') + ' ✓  ' + cnt(sp, 'church', 'no') + ' ✕', '⛪ Church (oo / hindi)'),
+      box(cnt(sp, 'reception', 'yes') + ' ✓  ' + cnt(sp, 'reception', 'no') + ' ✕', '🍽 Reception (oo / hindi)')));
+    wrap.append(h('div', { class: 'ed-group', text: 'Mga sumagot — Ninong/Ninang (' + sp.length + ')' }));
+    if (!sp.length) wrap.append(h('div', { class: 'ed-note', text: 'Wala pang sumasagot.' }));
+    sp.forEach(x => wrap.append(h('div', { class: 'rs-row' },
+      h('strong', { text: (x.name || x.id) + (x.role ? ' · ' + x.role : '') }),
+      h('span', { text: '⛪' }), yn(x.church, 'Oo', 'Hindi'), h('span', { text: '🍽' }), yn(x.reception, 'Oo', 'Hindi'),
+      h('span', { class: 'rs-time', text: fmtTime(tsOf(x.respondedAt)) }))));
+    wrap.append(h('div', { class: 'ed-group', text: 'Hindi pa sumasagot (' + pending.length + ')' }));
+    if (!pending.length) wrap.append(h('div', { class: 'ed-note', text: 'Lahat ng nasa listahan ay sumagot na. 🎉' }));
+    else wrap.append(h('div', { class: 'rs-wait' }, pending.map(x => chip('r', x.name + (x.role ? ' (' + x.role + ')' : '')))));
+    wrap.append(h('div', { class: 'ed-group', text: 'Ibang bisita na wala sa listahan (' + guests.length + ')' }));
+    if (resp.gErr) wrap.append(h('div', { class: 'ic-msg err', text: 'Hindi ma-load ang sagot ng ibang bisita [' + resp.gErr + ']. I-check kung naka-login ka bilang owner at published ang firestore.rules.' }));
+    else if (!guests.length) wrap.append(h('div', { class: 'ed-note', text: 'Wala pa.' }));
+    guests.forEach(x => wrap.append(h('div', { class: 'rs-row' },
+      h('strong', { text: x.name || '(walang pangalan)' }), yn(x.attending, 'Dadalo', 'Hindi makakadalo'),
+      (x.guests > 1 ? chip('r', x.guests + ' guests') : null), h('span', { class: 'rs-time', text: fmtTime(tsOf(x.createdAt)) }))));
+    wrap.append(h('div', { class: 'ed-note', text: 'Read-only ito. Ang sagot ng Ninong/Ninang ay hindi na mababago sa website (isang beses lang), ayon sa rules.' }));
+    return wrap;
+  }
+
   /* --- tab: Sponsors --- */
   function ensureSponsors(){
     if (!Array.isArray(data.ninong) && !Array.isArray(data.ninang)){
@@ -4611,11 +4679,11 @@ if (new URLSearchParams(location.search).has('edit')) {
   document.body.append(fab, panel);
 
   /* --- tab plumbing --- */
-  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['photos','🖼 Photos',renderPhotos,false],['card','💌 Invitation Card',renderCardTab,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
+  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['photos','🖼 Photos',renderPhotos,false],['card','💌 Invitation Card',renderCardTab,false],['responses','📋 Responses',renderResponsesTab,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
   let tab = 'details';
   function refresh(){
     tabsBar.innerHTML = '';
-    TABS.forEach(([id, label]) => tabsBar.append(h('button', { type: 'button', class: id === tab ? 'on' : '', text: label, onclick: () => { tab = id; refresh(); } })));
+    TABS.forEach(([id, label]) => tabsBar.append(h('button', { type: 'button', class: id === tab ? 'on' : '', text: id === 'responses' && respCount() ? label + ' (' + respCount() + ')' : label, onclick: () => { tab = id; refresh(); } })));
     const t = TABS.find(x => x[0] === tab);
     const keep = panel.scrollTop;
     body.innerHTML = ''; body.append(t[2]());
@@ -4629,6 +4697,7 @@ if (new URLSearchParams(location.search).has('edit')) {
 
   function updateAuthUI(){
     try { outBtn.style.display = authUser ? '' : 'none'; if (!authUser && panel.style.display === 'block') setOpen(false); } catch (e) {}
+    try { if (authUser) startResponses(); } catch (e) {}
   }
   function askLogin(){ return new Promise(resolve => {
     if (!auth){ alert('Hindi ma-load ang login. Check ang internet at i-refresh ang page.'); return resolve(false); }
@@ -6075,6 +6144,42 @@ if (new URLSearchParams(location.search).has('admin')) {
     if (fsList[fsIdx] && list.indexOf(fsList[fsIdx]) >= 0) { curEl = fsList[fsIdx]; layout(); }   // carousel follows what was viewed last
     if (fsOpener) fsOpener.focus({ preventScroll: true });
   }
+})();
+</script>
+
+<!-- ===== Gift pictures: tap to view full screen ===== -->
+<style id="gift-viewer-css">
+#giftGrid .gift-logo-wrap:has(img:not([style*="display: none"])){cursor:zoom-in}
+#giftGrid .gift-logo-wrap{position:relative}
+#giftGrid .gift-logo-wrap:has(img:not([style*="display: none"]))::after{content:"⤢";position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.9);color:#8a6a2f;font-size:13px;line-height:20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none}
+#giftViewer{position:fixed;inset:0;z-index:100000;background:rgba(15,10,8,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));opacity:0;transition:opacity .25s ease;cursor:zoom-out}
+#giftViewer[hidden]{display:none}
+#giftViewer.on{opacity:1}
+#giftViewer img{max-width:100%;max-height:calc(100% - 44px);width:auto;height:auto;object-fit:contain;background:#fff;border-radius:6px;box-shadow:0 12px 50px rgba(0,0,0,.6);touch-action:pinch-zoom}
+#giftViewer .gv-cap{color:#f5ecd9;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.15rem;margin-top:12px;text-align:center}
+#giftViewer .gv-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+</style>
+<div id="giftViewer" hidden role="dialog" aria-modal="true" aria-label="Gift picture">
+  <button type="button" class="gv-x" aria-label="Close">✕</button>
+  <img alt=""><div class="gv-cap"></div>
+</div>
+<script id="gift-viewer-js">
+(function(){
+  var v=document.getElementById('giftViewer'), grid=document.getElementById('giftGrid');
+  if(!v||!grid) return;
+  var im=v.querySelector('img'), cap=v.querySelector('.gv-cap');
+  function open(src,alt){ im.src=src; im.alt=alt||''; cap.textContent=alt||''; v.hidden=false; document.body.style.overflow='hidden'; requestAnimationFrame(function(){v.classList.add('on');}); }
+  function close(){ v.classList.remove('on'); document.body.style.overflow=''; setTimeout(function(){ v.hidden=true; im.removeAttribute('src'); },220); }
+  grid.addEventListener('click',function(e){
+    var img=e.target.closest('.gift-logo-wrap');
+    if(!img) return;
+    img=img.querySelector('img');
+    if(!img||img.style.display==='none'||!img.getAttribute('src')) return;
+    e.preventDefault(); open(img.currentSrc||img.src, img.alt);
+  });
+  v.addEventListener('click',function(e){ if(e.target!==im) close(); });
+  im.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!v.hidden) close(); });
 })();
 </script>
 </body>
