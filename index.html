@@ -2392,30 +2392,20 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
   <div class="container">
     <div class="eyebrow-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 2.7-6 5.5-6s5.5 2.5 5.5 6M10.5 20c0-3.5 2.7-6 5.5-6s5.5 2.5 5.5 6"/></svg>
-      <span>Chosen with love</span>
+      <span>Kindly reply</span>
     </div>
-    <h2 class="section-title">Principal Sponsors</h2>
-    <p class="section-sub" data-c="sponsorsSub">Dear Ninongs and Ninangs, please tap your name below to confirm your attendance for the Church Ceremony and the Reception.</p>
-
-    <div class="p4-sp-hint" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V8.5a1.5 1.5 0 0 1 3 0V11m0 0v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.6 15.4a1.4 1.4 0 0 1 2.3-1.6L9 16"/></svg>
-      <span class="p4-sp-hint-t">Type your name below to reply</span>
-    </div>
+    <h2 class="section-title">Confirm Your Attendance</h2>
+    <p class="section-sub" data-c="sponsorsSub">Please type your name below so we can greet you and ask if you will be joining us.</p>
 
     <!-- Name cards are generated from the sponsorsData list in the script near the
          bottom of the page. The reply pop-up is created by that same script. -->
     <div class="sp-lookup" id="spLookup">
-      <input type="text" class="sp-input" id="spLookupIn" placeholder="Type your name to reply" autocomplete="off" autocapitalize="words" maxlength="80" aria-label="Type your name to reply">
-      <button type="button" class="sp-submit" id="spLookupBtn">Reply</button>
+      <input type="text" class="sp-input" id="spLookupIn" placeholder="Type your full name" autocomplete="off" autocapitalize="words" maxlength="80" aria-label="Type your full name">
+      <button type="button" class="sp-submit" id="spLookupBtn">Continue</button>
       <p class="sp-err" id="spLookupErr" role="alert"></p>
     </div>
-    <div class="sponsor-grid" id="sponsorGrid"></div>
+    <div class="sponsor-grid" id="sponsorGrid" hidden style="display:none"></div>
 
-    <div class="p4-sp-legend" aria-hidden="true">
-      <span><i class="lg lg-yes"></i>Attending</span>
-      <span><i class="lg lg-no"></i>Can't make it</span>
-      <span><i class="lg lg-wait"></i>Awaiting reply</span>
-    </div>
   </div>
 </section>
 
@@ -3012,6 +3002,8 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
 }
 @keyframes spSheet{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sp-dialog,.sp-modal.open,.sponsors .p4-sp-hint svg,.sponsors .sponsor-card .sp-cta::before{animation:none!important}}
+.sp-dialog[data-mode="guest"] [data-q="reception"]{display:none}
+.sp-dialog[data-mode="guest"] .sp-role{letter-spacing:.28em}
 </style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
@@ -3373,14 +3365,14 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
           </div>
           <div class="sp-after" id="spAfter">
           <div class="sp-q" data-q="church">
-            <div class="sp-q-label">Church Ceremony</div>
+            <div class="sp-q-label" id="spQChurch">Will you attend the Church Ceremony?</div>
             <div class="sp-choice" role="radiogroup" aria-label="Church Ceremony">
               <button type="button" class="sp-opt yes" role="radio" aria-checked="false" data-v="yes">${ICON_Y}YES</button>
               <button type="button" class="sp-opt no" role="radio" aria-checked="false" data-v="no">${ICON_N}NO</button>
             </div>
           </div>
           <div class="sp-q" data-q="reception">
-            <div class="sp-q-label">Reception</div>
+            <div class="sp-q-label">Will you attend the Reception?</div>
             <div class="sp-choice" role="radiogroup" aria-label="Reception">
               <button type="button" class="sp-opt yes" role="radio" aria-checked="false" data-v="yes">${ICON_Y}YES</button>
               <button type="button" class="sp-opt no" role="radio" aria-checked="false" data-v="no">${ICON_N}NO</button>
@@ -3442,19 +3434,22 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
         b.disabled = !!locked;
       });
     }
-    function refreshSubmit(){ submitBtn.disabled = busy || !(pick.church && pick.reception) || submitBtn.hidden; }
+    const isGuest = () => !!(current && current.guest);
+    function refreshSubmit(){ submitBtn.disabled = busy || !(pick.church && (isGuest() || pick.reception)) || submitBtn.hidden; }
     function showErr(msg){ errEl.textContent = msg || ''; errEl.classList.toggle('show', !!msg); }
 
     function openModal(sp, slug, card){
       current = { ...sp, slug };
+      dlg.dataset.mode = sp.guest ? 'guest' : 'sponsor';
+      $m('spQChurch').textContent = sp.guest ? 'Will you be joining us?' : 'Will you attend the Church Ceremony?';
       lastFocus = card || document.activeElement;
       dlg.classList.remove('is-done');
       dlg.dataset.role = sp.role;
       $m('spAvatar').textContent = sp.name.replace(/[\[\]]/g, '').trim().charAt(0).toUpperCase() || '?';
-      $m('spRole').textContent = sp.role;
+      $m('spRole').textContent = sp.guest ? 'You are invited' : sp.role;
       $m('spName').textContent = sp.name;
       showErr('');
-      const done = answers.get(slug);
+      const done = sp.guest ? null : answers.get(slug);
       if (done) {
         setChoice('church', done.church, true); setChoice('reception', done.reception, true);
         $m('spSub').textContent = 'Your reply has been recorded. Thank you!';
@@ -3464,9 +3459,12 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
       } else {
         setChoice('church', null, false); setChoice('reception', null, false);
         nameIn.value = ''; vErr.classList.remove('show');
-        $m('spSub').textContent = 'Hi, ' + (toks(sp.name)[0] || '').replace(/^./, c => c.toUpperCase()) + '! Will you be joining us?';
+        const first = (toks(sp.name)[0] || '').replace(/^./, c => c.toUpperCase());
+        $m('spSub').textContent = sp.guest
+          ? 'Hi, ' + first + '! You are warmly invited to celebrate Keziah\'s christening with us. Will you be joining us?'
+          : 'Hi, ' + first + '! We are honored to have you as our ' + sp.role + '. Will you be joining us?';
         showStep(true);
-        $m('spNote').textContent = 'You can only reply once, so please choose carefully.';
+        $m('spNote').textContent = sp.guest ? 'You can change your reply anytime by sending a new one.' : 'You can only reply once, so please choose carefully.';
         submitBtn.hidden = false;
       }
       submitBtn.textContent = 'Submit';
@@ -3563,16 +3561,14 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
       function go(){
         const wait = lock - Date.now();
         if (wait > 0) return msg('Too many tries. Please wait ' + Math.ceil(wait / 1000) + ' seconds.');
-        const typed = inp.value.trim(); if (!typed) return msg('Please type your name.');
+        const typed = inp.value.trim(); if (typed.length < 2) return msg('Please type your name.');
         const hits = sponsorList.filter(sp => nameMatches(typed, sp.name));
         const sp = hits.find(h => !answers.has(slugifySponsor(h.name))) || hits[0];
-        if (!sp){
-          bad++; if (bad >= 5){ lock = Date.now() + 30000; bad = 0; return msg('Too many tries. Please wait 30 seconds.'); }
-          return msg("We couldn't find that name in the list. Please type your first and last name.");
-        }
-        bad = 0; msg(''); inp.value = '';
-        const slug = slugifySponsor(sp.name);
-        openModal(sp, slug, inp);
+        msg(''); inp.value = '';
+        if (sp){ openModal(sp, slugifySponsor(sp.name), inp); return; }
+        // not on the Ninong/Ninang list -> treat as a regular guest
+        const gname = typed.replace(/\s+/g, ' ').slice(0, 60).replace(/\b\w/g, c => c.toUpperCase());
+        openModal({ name: gname, role: 'Guest', guest: true }, 'guest', inp);
       }
       btn.addEventListener('click', go);
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); go(); } });
@@ -3599,6 +3595,23 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
     /* ---------- submit ---------- */
     submitBtn.addEventListener('click', async () => {
       if (!current || busy || !current.verified) return;
+      if (current.guest) {
+        if (!pick.church) { showErr('Please choose YES or NO.'); return; }
+        busy = true; showErr(''); submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+        const gname = current.name, att = pick.church;
+        try {
+          await addDoc(collection(db, 'rsvp'), { name: gname, guests: att === 'yes' ? 1 : 0, attending: att, createdAt: serverTimestamp() });
+          $m('spDoneMsg').textContent = att === 'yes'
+            ? M('m_guestYes', `Thank you, ${gname}! We can't wait to celebrate with you.`, { name: gname })
+            : M('m_guestNo', `Thank you for letting us know, ${gname}. You will be missed.`, { name: gname });
+          dlg.classList.add('is-done');
+          setTimeout(() => modal.querySelector('.sp-close2').focus({ preventScroll: true }), 50);
+        } catch (err) {
+          console.warn('Guest RSVP failed:', err);
+          showErr('Could not send your reply. Please check your connection and try again.');
+        } finally { busy = false; submitBtn.textContent = 'Submit'; refreshSubmit(); }
+        return;
+      }
       if (answers.has(current.slug)) { showErr('This name already has a reply recorded.'); return; }
       if (!pick.church || !pick.reception) { showErr('Please choose YES or NO for both the Church Ceremony and the Reception.'); return; }
       busy = true; showErr(''); submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
@@ -3696,6 +3709,8 @@ const MSGS = [
   { k:'m_rsvpErr', sec:'rsvp', label:'RSVP error message', def:'Something went wrong saving your RSVP. Please check your connection and try again.' },
   { k:'m_cdDone', sec:'countdown', label:'Message when the countdown reaches zero', def:'The day has arrived — see you there!' },
   { k:'m_sponsorOk', sec:'sponsors', label:'Message after a Ninong/Ninang replies', def:'Thank you, {name}! Your response has been recorded.' },
+  { k:'m_guestYes', sec:'sponsors', label:'Message after a GUEST says Yes', def:"Thank you, {name}! We can't wait to celebrate with you." },
+  { k:'m_guestNo', sec:'sponsors', label:'Message after a GUEST says No', def:'Thank you for letting us know, {name}. You will be missed.' },
   { k:'m_sponsorTag', sec:'sponsors', label:'Tag on a sponsor who already replied', def:'Responded' },
   { k:'m_giftView', sec:'gifts', label:'Gift button (closed)', def:'View Gift Ideas' },
   { k:'m_giftHide', sec:'gifts', label:'Gift button (open)', def:'Hide Gift Ideas' },
@@ -5204,11 +5219,9 @@ body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none 
   var details=$('#details .container');
   if(details){
     var box=mk('div','p4-actions'); box.id='p4Actions';
-    var gcal=mk('a','p4-btn'); gcal.target='_blank'; gcal.rel='noopener'; gcal.innerHTML=SVG('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')+'<span>Google Calendar</span>';
-    var ics=mk('button','p4-btn'); ics.type='button'; ics.innerHTML=SVG('<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>')+'<span>Apple / Outlook (.ics)</span>';
     var shr=mk('button','p4-btn'); shr.type='button'; shr.innerHTML=SVG('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>')+'<span>Share invitation</span>';
     var note=mk('p','p4-note'); note.setAttribute('role','status');
-    box.append(gcal,ics,shr,note); details.appendChild(box);
+    box.append(shr,note); details.appendChild(box);
 
     var utc=function(d){ return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''); };
     var esc=function(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n'); };
@@ -5218,23 +5231,7 @@ body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none 
       var rec=txt('receptionName'); var det=title+(rec && !isPlaceholder(rec)?'\nReception: '+rec+' ('+txt('receptionTime')+')':'');
       return { title:title, place:place, details:det, s:start, e:new Date(start.getTime()+EVENT_HOURS*36e5) };
     };
-    var refreshGcal=function(){ var x=ev();
-      gcal.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+utc(x.s)+'/'+utc(x.e)+'&details='+encodeURIComponent(x.details)+'&location='+encodeURIComponent(x.place); };
-    refreshGcal(); ['pointerdown','focus','mouseover','touchstart'].forEach(function(t){ gcal.addEventListener(t,refreshGcal,{passive:true}); });
     var say=function(m){ note.textContent=m; clearTimeout(say.t); say.t=setTimeout(function(){ note.textContent=''; },3500); };
-
-    ics.addEventListener('click',function(){
-      var x=ev();
-      var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Keziah Christening//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
-        'UID:keziah-'+utc(x.s)+'@invitation','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(x.s),'DTEND:'+utc(x.e),
-        'SUMMARY:'+esc(x.title),'LOCATION:'+esc(x.place),'DESCRIPTION:'+esc(x.details),
-        'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+esc(x.title+' is tomorrow'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-      try{
-        var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'})); a.download='keziah-christening.ics';
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
-        say('Calendar file downloaded.');
-      }catch(e){ say('Could not download. Try the Google Calendar button.'); }
-    });
 
     shr.addEventListener('click',function(){
       var url=location.origin+location.pathname;               // never includes ?g= or ?edit
@@ -5510,6 +5507,18 @@ if (new URLSearchParams(location.search).has('admin')) {
   #gallery .pc-dot::before{transition:none}.pc-fs.is-open{animation:none}
 }
 #gallery #galleryGrid .gallery-item:not([data-d]){opacity:0;visibility:hidden}
+
+/* ---- Event Details: transparent cream glass ---- */
+.details .detail-card{background:linear-gradient(160deg,rgba(255,250,238,.34),rgba(247,236,214,.22)) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.1) !important;backdrop-filter:blur(10px) saturate(1.1) !important;
+  border:1px solid rgba(214,186,132,.55) !important;box-shadow:0 14px 40px rgba(120,92,48,.10),inset 0 1px 0 rgba(255,255,255,.55) !important}
+.details .detail-card::after{border-color:rgba(214,186,132,.35)}
+.details .detail-row{border-bottom-color:rgba(194,162,106,.28)}
+.details .detail-row svg{background:rgba(255,250,238,.45) !important;border-color:rgba(194,162,106,.55) !important}
+.details .detail-row h4{color:#8A6A33}
+.details .detail-row p{color:#3A2F25;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.details .map-btn{background:rgba(255,250,238,.35) !important;color:#8A6A33 !important;border:1px solid rgba(194,162,106,.75) !important;box-shadow:none !important;display:inline-flex;width:auto;padding:10px 22px}
+.details .map-btn svg{color:#B8914F}
 </style>
 <script type="module" id="pc-script">
 /* ===== Baby Photo Gallery: stacked photo-print carousel =====
