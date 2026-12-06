@@ -6191,7 +6191,7 @@ if (new URLSearchParams(location.search).has('admin')) {
 .envelope-letter.kz-poster::before,.envelope-letter.kz-poster::after,.envelope-letter.kz-poster .el-in{display:none!important}
 .envelope-letter.kz-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 body.kz-fly .poster-frame{animation:none!important;opacity:0!important;transition:none!important}
-body.kz-landed .poster-frame{animation:none!important;transition:opacity .5s ease}
+body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transition:opacity .5s ease}
 .kz-fly-card{position:fixed;z-index:10050;box-sizing:border-box;overflow:hidden;pointer-events:none;margin:0;border:3px solid #E6CC8C;background:#fff;will-change:left,top,width,height,transform}
 .kz-fly-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .kz-fly-card .kz-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,246,220,.75) 50%,transparent 62%);transform:translateX(-130%)}
@@ -6207,11 +6207,21 @@ body.kz-landed .poster-frame{animation:none!important;transition:opacity .5s eas
 
     /* 1 · put the hero picture (uploaded in ?edit) on the card inside the envelope */
     var limg=document.createElement('img'); limg.alt=''; limg.decoding='async'; letter.appendChild(limg);
+    var CK='kz_envelope_poster_v1';
+    function cacheGet(){ try{ var v=localStorage.getItem(CK); return (v&&/^data:image\//.test(v))?v:null; }catch(e){ return null; } }
+    function cacheSet(v){ try{ if(v) localStorage.setItem(CK,v); else localStorage.removeItem(CK); }catch(e){} }
     function sync(){
       var src=cover.getAttribute('src');
-      if(!cover.hidden && src){ if(limg.getAttribute('src')!==src) limg.src=src; letter.classList.add('kz-poster'); }
-      else { letter.classList.remove('kz-poster'); limg.removeAttribute('src'); }
+      if(!cover.hidden && src){
+        if(limg.getAttribute('src')!==src) limg.src=src;
+        letter.classList.add('kz-poster');
+        if(src.indexOf('data:image/')===0 && cacheGet()!==src) cacheSet(src);
+      } else if(window.__kzContentReady){      // the server answered and there is no hero picture -> forget it
+        letter.classList.remove('kz-poster'); limg.removeAttribute('src'); cacheSet(null);
+      }
     }
+    /* show the last known picture instantly on refresh, before the server answers */
+    (function(){ var c=cacheGet(); if(c){ limg.src=c; letter.classList.add('kz-poster'); } })();
     new MutationObserver(sync).observe(cover,{attributes:true,attributeFilter:['src','hidden']});
     sync();
 
@@ -6234,7 +6244,7 @@ body.kz-landed .poster-frame{animation:none!important;transition:opacity .5s eas
       var from=letter.getBoundingClientRect(), to=wrap.getBoundingClientRect();
       if(!from.width||!to.width){ B.classList.remove('kz-fly'); return; }
       var f=document.createElement('div'); f.className='kz-fly-card';
-      var im=document.createElement('img'); im.alt=''; im.src=cover.getAttribute('src');
+      var im=document.createElement('img'); im.alt=''; im.src=limg.getAttribute('src')||cover.getAttribute('src');
       var sh=document.createElement('i'); sh.className='kz-shine'; f.append(im,sh); document.body.appendChild(f);
       var R=function(r){return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'};};
       var cxF=from.left+from.width/2, cyF=from.top+from.height/2, cxT=to.left+to.width/2, cyT=to.top+to.height/2;
