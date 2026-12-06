@@ -1175,6 +1175,82 @@ section>.container::-webkit-scrollbar{display:none}
 /* hero cover picture (replaces the video when uploaded in edit mode) */
 .poster-frame .video-wrap .hero-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
 .poster-frame .video-wrap .hero-cover-img[hidden]{display:none}
+
+/* ===== Invitation Card (public section + edit tab) ===== */
+#inviteCardSec{position:relative;padding:clamp(48px,9vw,84px) 0;text-align:center;background:linear-gradient(180deg,rgba(251,248,241,.0),rgba(248,232,224,.55))}
+#inviteCardSec[hidden]{display:none}
+#inviteCardSec .ic-frame{display:inline-block;max-width:min(92vw,560px);padding:10px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(58,50,43,.18);cursor:zoom-in;border:0;line-height:0}
+#inviteCardSec .ic-frame img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:2px;opacity:0;transform:translateY(10px) scale(.985);transition:opacity .8s ease,transform .8s ease}
+#inviteCardSec .ic-frame img.ready{opacity:1;transform:none}
+#inviteCardSec .ic-dl{display:inline-block;margin-top:18px;padding:9px 20px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-text,#8f6c2e);text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.7)}
+#icLightbox{position:fixed;inset:0;z-index:99999;background:rgba(20,14,10,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#icLightbox[hidden]{display:none}
+#icLightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#bgEditPanel .ic-prev{display:block;width:100%;max-height:300px;object-fit:contain;background:#f3ece0;border:1px solid rgba(184,145,79,.4);border-radius:10px;margin:8px 0}
+#bgEditPanel .ic-empty{padding:26px 10px;text-align:center;border:1.5px dashed rgba(184,145,79,.6);border-radius:10px;color:var(--ink-soft);margin:8px 0}
+#bgEditPanel .ic-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#bgEditPanel .ic-btns button{flex:1;min-width:120px;padding:9px 10px}
+#bgEditPanel .ic-btns button.ic-pri{background:var(--gold);color:#fff;font-weight:600}
+#bgEditPanel .ic-btns button[disabled]{opacity:.55;cursor:wait}
+#bgEditPanel .ic-bar{height:6px;border-radius:6px;background:rgba(184,145,79,.25);overflow:hidden;margin:8px 0}
+#bgEditPanel .ic-bar i{display:block;height:100%;width:40%;background:var(--gold);border-radius:6px;animation:icSlide 1s ease-in-out infinite}
+@keyframes icSlide{0%{margin-left:-40%}100%{margin-left:100%}}
+#bgEditPanel .ic-msg{padding:8px 10px;border-radius:8px;margin:8px 0;line-height:1.4}
+#bgEditPanel .ic-msg.ok{background:#e6f5ea;color:#2c6b3f}
+#bgEditPanel .ic-msg.err{background:#fdeaea;color:#a03030}
+#bgEditPanel .ic-msg.info{background:#fbf3e1;color:#7a5a20}
+@media (prefers-reduced-motion:reduce){#inviteCardSec .ic-frame img{transition:none;opacity:1;transform:none}#bgEditPanel .ic-bar i{animation:none}}
+
+/* ===== Second page: cinematic invitation-card reveal (after the envelope opens) ===== */
+.ics{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:hidden;opacity:0;transition:opacity 1s ease}
+.ics[hidden]{display:none}
+.ics.is-on{opacity:1}
+.ics.is-leaving{opacity:0;transition:opacity 1.1s ease;pointer-events:none}
+body.ics-on .music-toggle{z-index:10100}
+.ics-bg{position:absolute;inset:0;background:
+  radial-gradient(circle at 18% 22%,rgba(255,255,255,.75) 0,transparent 32%),
+  radial-gradient(circle at 84% 78%,rgba(231,176,160,.28) 0,transparent 38%),
+  radial-gradient(ellipse 75% 60% at 50% 40%,#fffaf6 0,#fde9ec 46%,#f8d3da 100%)}
+.ics-bg::after{content:'';position:absolute;inset:0;background:
+  radial-gradient(circle,rgba(214,160,140,.5) 0 1.2px,transparent 1.8px) 0 0/46px 46px,
+  radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.6px) 23px 23px/46px 46px;opacity:.35}
+.ics-flower{position:absolute;width:clamp(120px,30vw,230px);height:auto;opacity:.5;pointer-events:none;color:#d4a190;animation:icsSway 9s ease-in-out infinite alternate}
+.ics-flower.f1{left:-30px;top:-30px}
+.ics-flower.f2{right:-34px;bottom:-30px;transform:rotate(180deg);animation-delay:-4s}
+@keyframes icsSway{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(5deg) scale(1.05)}}
+.ics-flower.f2{animation-name:icsSway2}
+@keyframes icsSway2{from{transform:rotate(176deg) scale(1)}to{transform:rotate(186deg) scale(1.05)}}
+.ics-petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ics-petals i{position:absolute;top:-8%;left:var(--l);width:var(--s);height:calc(var(--s)*1.3);border-radius:150% 0 150% 0;background:linear-gradient(135deg,#fff1f3,#f4b9c6);opacity:.75;animation:icsFall var(--d) linear var(--w) infinite}
+@keyframes icsFall{0%{transform:translate3d(0,-10vh,0) rotate(0)}50%{transform:translate3d(28px,55vh,0) rotate(200deg)}100%{transform:translate3d(-18px,112vh,0) rotate(420deg)}}
+.ics-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:100%}
+.ics-card{position:relative;display:flex;justify-content:center;max-width:100%;will-change:transform,opacity}
+.ics-glow{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,224,.95) 0,rgba(244,196,184,.5) 38%,transparent 70%);filter:blur(18px);opacity:0;transition:opacity 1.6s ease .5s;animation:icsGlow 4.5s ease-in-out infinite alternate;pointer-events:none}
+.ics.is-on .ics-glow{opacity:1}
+@keyframes icsGlow{from{transform:scale(.96)}to{transform:scale(1.05)}}
+.ics-float{position:relative;line-height:0;padding:clamp(6px,1.6vw,10px);background:#fffaf6;border:1px solid rgba(201,150,130,.7);border-radius:6px;box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 22px 44px -10px rgba(120,70,60,.42),0 6px 14px rgba(120,70,60,.18)}
+.ics-float.is-float{animation:icsFloat 6s ease-in-out infinite}
+@keyframes icsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.ics-img{display:block;width:auto;height:auto;max-width:min(88vw,540px);max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);object-fit:contain;border-radius:3px}
+.ics-floor{width:min(62vw,340px);height:16px;margin-top:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(110,60,50,.34) 0,transparent 70%);opacity:0;transition:opacity 1.2s ease 1.2s}
+.ics.is-on .ics-floor{opacity:1}
+.ics-floor.is-float{animation:icsFloor 6s ease-in-out infinite}
+@keyframes icsFloor{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.86);opacity:.7}}
+.ics-continue{margin-top:14px;padding:12px 30px;border-radius:999px;border:1px solid rgba(190,128,112,.8);background:linear-gradient(135deg,#f8e1d8,#e2ac9b 52%,#f4d3c8);color:#5c352c;font:500 .72rem/1 var(--sans,system-ui);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 22px -8px rgba(150,80,70,.5),inset 0 1px 0 rgba(255,255,255,.7);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .9s ease,transform .9s ease,box-shadow .3s ease}
+.ics-continue.is-ready{opacity:1;transform:none;pointer-events:auto}
+.ics-continue.is-ready:hover{box-shadow:0 14px 26px -8px rgba(150,80,70,.6),inset 0 1px 0 rgba(255,255,255,.8);transform:translateY(-2px)}
+.ics-continue:focus-visible{outline:2px solid #b97a69;outline-offset:4px}
+.ics-continue[disabled]{pointer-events:none}
+@media (max-width:480px){.ics-img{max-height:calc(100vh - 185px);max-height:calc(100dvh - 185px)}.ics-continue{padding:12px 24px;font-size:.68rem}}
+ @media (orientation:landscape) and (max-height:520px){
+  .ics-inner{flex-direction:row;align-items:center;justify-content:center;gap:clamp(18px,4vw,40px)}
+  .ics-card{flex:0 1 auto}
+  .ics-img{max-width:min(46vw,520px);max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px)}
+  .ics-floor{display:none}
+  .ics-continue{margin-top:0;flex:0 0 auto}
+  .ics-flower{width:110px}
+}
+@media (prefers-reduced-motion:reduce){.ics,.ics.is-leaving{transition:opacity .3s ease}.ics-flower,.ics-petals i,.ics-glow,.ics-float.is-float,.ics-floor.is-float{animation:none!important}.ics-petals{display:none}.ics-continue{transition:opacity .3s ease;transform:none}}
 /* edit-mode panel: tabs + fields */
 #bgEditPanel .ed-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 6px}
 #bgEditPanel .ed-tabs button{padding:5px 9px;font-size:.74rem}
@@ -2180,7 +2256,6 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
   <button data-target="details"><span class="tip">Event Details</span></button>
   <button data-target="sponsors"><span class="tip">Sponsors</span></button>
   <button data-target="gifts"><span class="tip">Gifts</span></button>
-  <button data-target="rsvp"><span class="tip">RSVP</span></button>
   <button data-target="guestbook"><span class="tip">Guestbook</span></button>
   <button data-target="thankyou"><span class="tip">Thank You</span></button>
 </nav>
@@ -2401,6 +2476,16 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
   </div>
 </section>
 
+<!-- ========================= INVITATION CARD (uploaded in Edit Mode > Invitation Card; hidden until a card exists) ========================= -->
+<section id="inviteCardSec" hidden aria-label="Invitation card">
+  <div class="container">
+    <h2 class="section-title">Our Invitation</h2>
+    <button type="button" class="ic-frame" id="icOpen" aria-label="View invitation card full screen"><img id="icImg" alt="Christening invitation card" decoding="async"></button>
+    <div><a class="ic-dl" id="icDl" download="invitation-card.jpg">Download card</a></div>
+  </div>
+</section>
+<div id="icLightbox" hidden role="dialog" aria-label="Invitation card"><img alt="Christening invitation card"></div>
+
 <!-- ========================= GOOD TO KNOW (FAQ) — filled from the page's own details; see Phase 4 script ========================= -->
 <section class="faq" id="faq" hidden>
   <div class="container">
@@ -2456,54 +2541,6 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
          drop matching logo images (gift-logo1.jpg, gift-logo2.jpg, ...) next to this
          file — until a logo is added, a soft gift-box icon is shown instead. -->
     <div class="gift-grid" id="giftGrid"></div>
-  </div>
-</section>
-
-<!-- ========================= RSVP ========================= -->
-<section class="rsvp" id="rsvp">
-  <svg class="decor-icon" viewBox="0 0 24 24" style="width:20px;top:12%;right:7%" fill="var(--lavender-deep)"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.2 4.5 2.7C12 6.2 13.5 5 15.5 5 19 5 21.5 8.5 20.5 12.5 18 16.65 12 21 12 21z"/></svg>
-  <svg class="decor-icon" viewBox="0 0 64 40" style="width:50px;bottom:8%;left:3%;opacity:.4" fill="#FFFFFF"><ellipse cx="20" cy="26" rx="18" ry="12"/><ellipse cx="36" cy="18" rx="16" ry="14"/><ellipse cx="48" cy="26" rx="14" ry="10"/></svg>
-  <svg class="mini-floral" viewBox="0 0 60 60" style="bottom:-8px;right:-8px;transform:scale(-1,-1)"><use href="#floralSpray"/></svg>
-  <div class="container">
-    <div class="eyebrow-mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 4h16v16H4z"/><path d="M4 6l8 6 8-6"/></svg>
-      <span>Kindly reply</span>
-    </div>
-    <h2 class="section-title">RSVP</h2>
-    <p class="section-sub"><span>Please let us know if you can make it by</span> <span data-c="rsvpDeadline">[RSVP deadline date]</span> <span>so we can prepare a seat just for you.</span></p>
-
-    <form class="rsvp-form" id="rsvpForm">
-      <div class="field">
-        <label for="rsvpName">Your name</label>
-        <input type="text" id="rsvpName" name="name" placeholder="Full name" required maxlength="80" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="rsvpGuests">Number of guests (including you)</label>
-        <select id="rsvpGuests" name="guests" required>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Will you be attending?</label>
-        <div class="attend-toggle">
-          <input type="radio" id="attendYes" name="attending" value="yes" checked>
-          <label for="attendYes">Joyfully accept</label>
-          <input type="radio" id="attendNo" name="attending" value="no">
-          <label for="attendNo">Regretfully decline</label>
-        </div>
-      </div>
-      <p class="form-msg" id="rsvpError" role="alert" hidden></p>
-      <button type="submit" class="submit-btn">Send RSVP</button>
-    </form>
-
-    <div class="rsvp-success" id="rsvpSuccess">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12l5 5L20 6"/></svg>
-      <p id="rsvpSuccessMsg">Thank you! Your RSVP has been recorded.</p>
-    </div>
   </div>
 </section>
 
@@ -2649,6 +2686,19 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
 
 
 
+<!-- ========================= SECOND PAGE: invitation card reveal (shown after the envelope opens, only when a card was uploaded in Edit Mode) ========================= -->
+<div class="ics" id="icStage" hidden role="dialog" aria-modal="true" aria-label="Invitation card">
+  <div class="ics-bg"></div>
+  <svg class="ics-flower f1" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><g transform="translate(100 100)"><g id="icsP1"><ellipse cx="0" cy="-46" rx="22" ry="40" fill="rgba(248,205,208,.55)"/></g><use href="#icsP1" transform="rotate(72)"/><use href="#icsP1" transform="rotate(144)"/><use href="#icsP1" transform="rotate(216)"/><use href="#icsP1" transform="rotate(288)"/><circle r="12" fill="rgba(226,172,150,.8)"/></g><path d="M100 150 C96 175 80 190 56 198" stroke-linecap="round"/></svg>
+  <svg class="ics-flower f2" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><g transform="translate(100 100)"><g id="icsP2"><ellipse cx="0" cy="-46" rx="22" ry="40" fill="rgba(248,205,208,.55)"/></g><use href="#icsP2" transform="rotate(72)"/><use href="#icsP2" transform="rotate(144)"/><use href="#icsP2" transform="rotate(216)"/><use href="#icsP2" transform="rotate(288)"/><circle r="12" fill="rgba(226,172,150,.8)"/></g><path d="M100 150 C96 175 80 190 56 198" stroke-linecap="round"/></svg>
+  <div class="ics-petals" aria-hidden="true"><i style="--l:6%;--s:12px;--d:13s;--w:-2s"></i><i style="--l:17%;--s:9px;--d:16s;--w:-8s"></i><i style="--l:29%;--s:14px;--d:12s;--w:-5s"></i><i style="--l:41%;--s:10px;--d:18s;--w:-11s"></i><i style="--l:54%;--s:13px;--d:14s;--w:-1s"></i><i style="--l:66%;--s:9px;--d:17s;--w:-9s"></i><i style="--l:77%;--s:15px;--d:12s;--w:-4s"></i><i style="--l:88%;--s:11px;--d:15s;--w:-7s"></i><i style="--l:95%;--s:9px;--d:19s;--w:-12s"></i><i style="--l:48%;--s:8px;--d:20s;--w:-14s"></i></div>
+  <div class="ics-inner">
+    <div class="ics-card" id="icsCard"><span class="ics-glow" aria-hidden="true"></span><div class="ics-float" id="icsFloat"><img class="ics-img" id="icsImg" alt="Christening invitation card" decoding="async"></div></div>
+    <div class="ics-floor" id="icsFloor" aria-hidden="true"></div>
+    <button type="button" class="ics-continue" id="icsContinue">Continue to Invitation</button>
+  </div>
+</div>
+
 <footer>Made with love for Keziah's Christening Day</footer>
 
 <script>
@@ -2666,6 +2716,61 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
     if (!gate || !openBtn) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- original hand-off (unchanged behaviour), used when there is no invitation card ---- */
+    function enterSite(){
+      document.body.classList.remove('gate-locked');
+      gate.classList.add('is-hidden');
+      if (hero) hero.classList.add('reveal-in');
+      setTimeout(() => { gate.style.display = 'none'; }, prefersReducedMotion ? 100 : 500);
+    }
+
+    /* ---- second page: the uploaded card (read from the image the Edit Mode upload feeds) ---- */
+    const stage = document.getElementById('icStage');
+    const cardSrc = () => {
+      const im = document.getElementById('icImg'), s = im && im.getAttribute('src');
+      return (s && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s)) ? s : null;
+    };
+    let stageShown = false, leaving = false;
+    async function showStage(src){
+      if (stageShown) return; stageShown = true;
+      const card = document.getElementById('icsCard'), fl = document.getElementById('icsFloat'),
+            floor = document.getElementById('icsFloor'), img = document.getElementById('icsImg'),
+            btn = document.getElementById('icsContinue');
+      img.src = src;
+      try { await img.decode(); } catch(e){}
+      stage.hidden = false; document.body.classList.add('ics-on');
+      void stage.offsetWidth; stage.classList.add('is-on');            // backdrop fades in over the open envelope
+      const letter = gate.querySelector('.envelope-letter');
+      const to = card.getBoundingClientRect(), from = letter ? letter.getBoundingClientRect() : null;
+      let dur = 0;
+      if (!prefersReducedMotion && card.animate){
+        let dx = 0, dy = 0, k = .4;
+        if (from && from.width > 0 && to.width > 0){
+          dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+          dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+          k = Math.min(.8, Math.max(.2, from.width / to.width));
+        }
+        dur = 2000;
+        card.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1 }], { duration: dur, easing: 'ease-out', fill: 'backwards' });
+        card.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ') rotate(-2deg)' },
+          { transform: 'translate(0,0) scale(1.035) rotate(0deg)', offset: .84 },
+          { transform: 'translate(0,0) scale(1) rotate(0deg)' }
+        ], { duration: dur, easing: 'cubic-bezier(.22,.68,.36,1)', fill: 'backwards' });
+      }
+      // once the stage is opaque, the gate underneath is no longer needed (the page stays scroll-locked)
+      setTimeout(() => { gate.classList.add('is-hidden'); gate.style.display = 'none'; }, prefersReducedMotion ? 400 : 1100);
+      setTimeout(() => { fl.classList.add('is-float'); floor.classList.add('is-float'); }, dur);
+      setTimeout(() => { btn.classList.add('is-ready'); try { btn.focus({ preventScroll: true }); } catch(e){} }, prefersReducedMotion ? 400 : dur - 100);
+      btn.addEventListener('click', () => {
+        if (leaving) return; leaving = true; btn.disabled = true;
+        document.body.classList.remove('gate-locked');
+        if (hero) hero.classList.add('reveal-in');                       // the main site fades in as the card fades out
+        stage.classList.add('is-leaving');
+        setTimeout(() => { stage.hidden = true; document.body.classList.remove('ics-on'); }, prefersReducedMotion ? 350 : 1150);
+      }, { once: true });
+    }
 
     function setPlayingUI(isPlaying){
       if (!toggle) return;
@@ -2691,10 +2796,16 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
       // the invitation gently fades/zooms into view underneath it.
       const revealDelay = prefersReducedMotion ? 150 : 2300;   // let the flap fold open + the card slide out first
       setTimeout(() => {
-        document.body.classList.remove('gate-locked');
-        gate.classList.add('is-hidden');
-        if (hero) hero.classList.add('reveal-in');
-        setTimeout(() => { gate.style.display = 'none'; }, prefersReducedMotion ? 100 : 500);
+        // Second page: if an invitation card was uploaded in Edit Mode, show it now.
+        // No card (or it hasn't loaded) -> the original envelope-to-website hand-off.
+        // If Firestore hasn't answered yet (slow connection) wait a moment so the card isn't skipped.
+        const decide = (waited) => {
+          const src = cardSrc();
+          if (src && stage) return showStage(src);
+          if (!window.__kzContentReady && waited < 3000) return setTimeout(() => decide(waited + 150), 150);
+          enterSite();
+        };
+        decide(0);
       }, revealDelay);
     }, { once: true });
 
@@ -3678,7 +3789,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['gallery','Gallery','gallery'],['details','Event Details','details'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['rsvp','RSVP','rsvp'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
+const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['gallery','Gallery','gallery'],['details','Event Details','details'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
@@ -3948,6 +4059,12 @@ function applyImage(k){
     const im = $('heroCoverImg'), v = document.querySelector('.poster-frame video'); if (!im) return;
     if (src){ im.src = src; im.hidden = false; if (v){ v.pause(); v.style.display = 'none'; } }
     else { im.hidden = true; im.removeAttribute('src'); if (v){ v.style.display = ''; v.play().catch(() => {}); } }
+  } else if (k === 'invitecard'){
+    const sec = $('inviteCardSec'), im = $('icImg'), dl = $('icDl'); if (!sec || !im) return;
+    if (src){
+      if (im.getAttribute('src') !== src){ im.classList.remove('ready'); im.onload = () => im.classList.add('ready'); im.src = src; if (im.complete) im.classList.add('ready'); }
+      if (dl) dl.href = src; sec.hidden = false;
+    } else { sec.hidden = true; im.classList.remove('ready'); im.removeAttribute('src'); if (dl) dl.removeAttribute('href'); }
   } else if (k === 'baby'){
     setPhoto(document.querySelector('.cd-photo-inner img'), src, 'baby.jpg');
   } else if (/^gallery[1-8]$/.test(k)){
@@ -3978,6 +4095,7 @@ if (db){
   }, err => console.warn('Backgrounds not loaded (check Firestore rules):', err.message));
 
   onSnapshot(collection(db, 'siteContent'), snap => {
+    window.__kzContentReady = true;
     snap.docChanges().forEach(c => {
       const id = c.doc.id, d = c.doc.data();
       if (id === 'main'){
@@ -3990,9 +4108,16 @@ if (db){
       }
     });
     if (window.__edRefresh) window.__edRefresh();
-  }, err => console.warn('Content not loaded (check Firestore rules):', err.message));
+  }, err => { window.__kzContentReady = true; console.warn('Content not loaded (check Firestore rules):', err.message); });
 }
 
+/* invitation card: tap to enlarge */
+(function(){ const o = $('icOpen'), lb = $('icLightbox'); if (!o || !lb) return;
+  const close = () => { lb.hidden = true; };
+  o.addEventListener('click', () => { const src = $('icImg').getAttribute('src'); if (!src) return; lb.querySelector('img').src = src; lb.hidden = false; });
+  lb.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
+})();
 /* ------------------------------ editor (only with ?edit) ------------------------------ */
 if (new URLSearchParams(location.search).has('edit')) {
   // Auth is only loaded for the editor, so guests never download it.
@@ -4136,6 +4261,62 @@ if (new URLSearchParams(location.search).has('edit')) {
     return wrap;
   }
 
+  /* --- tab: Invitation Card (stored as siteContent/img_invitecard, same as the other photos) --- */
+  const IC_KEY = 'invitecard', IC_TYPES = ['image/jpeg', 'image/png', 'image/webp'], IC_MAX_MB = 15;
+  const ic = { pending: null, busy: false, msg: null };   // pending = compressed preview not yet saved
+  const icSet = (type, text) => { ic.msg = text ? { type, text } : null; if (tab === 'card') refresh(); };
+  async function icPick(file){
+    if (!file) return;
+    const okType = IC_TYPES.includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
+    if (!okType) return icSet('err', 'Hindi supported ang file. Gamitin ang JPG, JPEG, PNG o WEBP.');
+    if (file.size > IC_MAX_MB * 1024 * 1024) return icSet('err', 'Masyadong malaki ang file (max ' + IC_MAX_MB + ' MB).');
+    ic.busy = true; icSet('info', 'Optimizing image…');
+    try { const r = await compress(file, 2000, 880000); ic.pending = r.img; ic.busy = false; icSet('info', 'Preview ready. Pindutin ang “Save card” para makita ng lahat ng bisita.'); }
+    catch (e) { ic.busy = false; icSet('err', e.message || 'Hindi na-process ang image.'); }
+  }
+  async function icSave(){
+    if (!ic.pending || ic.busy) return;
+    if (!authUser) return icSet('err', 'Hindi naka-login. Mag-login muli sa Edit Mode.');
+    ic.busy = true; icSet('info', 'Saving…');
+    try {
+      await setDoc(doc(db, 'siteContent', 'img_' + IC_KEY), { img: ic.pending, updatedAt: serverTimestamp() });
+      imgs[IC_KEY] = ic.pending; applyImage(IC_KEY); ic.pending = null; ic.busy = false;
+      icSet('ok', 'Saved ✓ — makikita na ito ng lahat ng bisita.');
+    } catch (e) { ic.busy = false; icSet('err', 'Hindi na-save [' + (e && (e.code || e.message) || 'unknown') + ']. ' + (authUser ? 'Naka-login bilang ' + authUser.email + '.' : 'Hindi naka-login.') + ' I-check ang internet at Firestore rules.'); console.warn(e); }
+  }
+  async function icRemove(){
+    if (ic.busy) return;
+    if (!confirm('Alisin ang invitation card sa website?')) return;
+    ic.busy = true; icSet('info', 'Removing…');
+    try {
+      await setDoc(doc(db, 'siteContent', 'img_' + IC_KEY), { img: null, updatedAt: serverTimestamp() });
+      imgs[IC_KEY] = null; applyImage(IC_KEY); ic.pending = null; ic.busy = false; icSet('ok', 'Removed ✓');
+    } catch (e) { ic.busy = false; icSet('err', 'Hindi natanggal [' + (e && (e.code || e.message) || 'unknown') + ']'); console.warn(e); }
+  }
+  function renderCardTab(){
+    const wrap = h('div'), saved = safeImg(imgs[IC_KEY]) ? imgs[IC_KEY] : null, shown = ic.pending || saved;
+    wrap.append(h('div', { class: 'ed-note', text: 'I-upload ang sarili mong invitation card design (JPG, JPEG, PNG, WEBP). Lalabas ito sa website pagkatapos ng Event Details at makikita ng lahat ng bisita. Awtomatikong ino-optimize para mabilis sa phone.' }));
+    wrap.append(h('div', { class: 'ed-group', text: 'Invitation card' }));
+    wrap.append(shown ? h('img', { class: 'ic-prev', src: shown, alt: 'Invitation card preview' }) : h('div', { class: 'ic-empty', text: 'Wala pang invitation card.' }));
+    if (ic.pending) wrap.append(h('div', { class: 'ed-note', text: '⚠ Preview pa lang ito — hindi pa naka-save.' }));
+    const inp = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp', hidden: '' });
+    inp.onchange = () => { const f = inp.files[0]; inp.value = ''; icPick(f); };
+    const pickBtn = h('button', { type: 'button', text: shown ? '🔄 Replace Image' : '⬆ Upload Image', onclick: () => inp.click() });
+    const btns = h('div', { class: 'ic-btns' }, pickBtn);
+    if (ic.pending){
+      btns.append(h('button', { type: 'button', class: 'ic-pri', text: '💾 Save card', onclick: icSave }),
+                  h('button', { type: 'button', text: 'Cancel', onclick: () => { ic.pending = null; icSet('', ''); } }));
+    } else if (saved){
+      btns.append(h('button', { type: 'button', text: '🗑 Remove Image', onclick: icRemove }));
+    }
+    if (ic.busy) btns.querySelectorAll('button').forEach(b => b.disabled = true);
+    wrap.append(btns, inp);
+    if (ic.busy) wrap.append(h('div', { class: 'ic-bar', role: 'progressbar', 'aria-label': 'Working' }, h('i')));
+    if (ic.msg) wrap.append(h('div', { class: 'ic-msg ' + ic.msg.type, role: 'status', text: ic.msg.text }));
+    wrap.append(h('div', { class: 'ed-note', text: 'Ang pamagat sa itaas ng card ay puwedeng baguhin sa ✏️ Texts tab → Invitation Card.' }));
+    return wrap;
+  }
+
   /* --- tab: Sponsors --- */
   function ensureSponsors(){
     if (!Array.isArray(data.ninong) && !Array.isArray(data.ninang)){
@@ -4197,7 +4378,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   }
   function renderBgTab(){
     const wrap = h('div', null, h('div', { class: 'ed-note', text: 'Background ng bawat section. Fill = pupunuin ang section; Fit height = buong taas ng image.' }));
-    SECTIONS.forEach(([id, label]) => {
+    SECTIONS.filter(x => x[0] !== 'invitecard').forEach(([id, label]) => {
       const d = cache[id], on = !!(d && d.img);
       const inp = h('input', { type: 'file', accept: 'image/*', hidden: '' });
       const up = h('button', { type: 'button', text: on ? 'Palitan' : 'Upload', onclick: () => inp.click() });
@@ -4430,7 +4611,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   document.body.append(fab, panel);
 
   /* --- tab plumbing --- */
-  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['photos','🖼 Photos',renderPhotos,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
+  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['photos','🖼 Photos',renderPhotos,false],['card','💌 Invitation Card',renderCardTab,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
   let tab = 'details';
   function refresh(){
     tabsBar.innerHTML = '';
@@ -5302,9 +5483,7 @@ body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none 
   function faqItems(){
     var out=[], att=txt('attire'), dl=txt('rsvpDeadline');
     if(!isPlaceholder(att)) out.push({q:'What should I wear?', a:'Attire: '+att+'.'});
-    if(!isPlaceholder(dl))  out.push({q:'When should I reply?', a:'Please RSVP by '+dl+' using the RSVP form on this page.'});
     out.push({q:'Is a gift expected?', a:'Your presence is the only gift we are asking for. If you would like to bring something, see the Gift Suggestions section.'});
-    out.push({q:"What if I can't make it?", a:'Please still let us know. Choose “Regretfully decline” in the RSVP form so we can plan the seats.'});
     FAQ_EXTRA.forEach(function(x){ if(x.a && !isPlaceholder(x.a)) out.push(x); });
     return out;
   }
