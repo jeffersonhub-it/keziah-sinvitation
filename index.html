@@ -2102,6 +2102,12 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
 <style id="qa-fixes">
 /* removed per request: Baby Photo Gallery + calendar/share buttons */
 #gallery,#p4Actions{display:none!important}
+/* PLAIN DEFAULT BACKGROUNDS: no built-in pictures; a picture uploaded in ?edit (data-custom-bg) or a color chosen there still wins */
+html,body{background-image:none!important}
+.entry-gate:not([data-custom-bg])::before{background-image:none!important;background-color:#FBF8F1!important}
+.hero:not([data-custom-bg]),.countdown:not([data-custom-bg]),.details:not([data-custom-bg]),.location:not([data-custom-bg]),
+.sponsors:not([data-custom-bg]),.rsvp:not([data-custom-bg]),.gifts:not([data-custom-bg]),.guestbook:not([data-custom-bg]),
+.faq:not([data-custom-bg]),.thankyou:not([data-custom-bg]){background-image:none!important;background-color:#FBF8F1!important}
 /* attire now lives in "Good to know" (FAQ), not in Event Details */
 #details .detail-row:has([data-c="attire"]){display:none!important}
 /* QA: larger tap targets without changing the look */
@@ -3815,7 +3821,7 @@ body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['gallery','Gallery','gallery'],['details','Event Details','details'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
+const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['details','Event Details','details'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
@@ -4234,9 +4240,9 @@ if (new URLSearchParams(location.search).has('edit')) {
     ['Petsa at Countdown', [['cd','Petsa at oras ng ceremony (para sa countdown)','datetime'],['dateText','Petsa na ipapakita (auto-fill, pwedeng baguhin)'],['cdHeading','Pamagat sa countdown']]],
     ['Ceremony (simbahan)', [['churchName','Pangalan ng simbahan'],['ceremonyTime','Oras ng ceremony']]],
     ['Reception', [['receptionName','Pangalan ng venue'],['receptionTime','Oras ng reception']]],
-    ['Attire', [['attire','Attire / dress code']]],
+    ['Attire (lalabas sa "Good to know")', [['attire','Attire / dress code']]],
     ['Location at Maps', [['churchAddress','Address ng simbahan','area'],['churchMap','Google Maps link ng simbahan (optional — i-paste ang Share link)','url'],['receptionAddress','Address ng reception','area'],['receptionMap','Google Maps link ng reception (optional)','url']]],
-    ['Ibang texts', [['gallerySub','Text sa Gallery','area'],['sponsorsSub','Text sa Principal Sponsors','area'],['giftsSub','Text sa Gift Suggestions','area'],['rsvpDeadline','RSVP deadline (hal. December 1, 2026)'],['thank1','Thank You — unang talata','area'],['thank2','Thank You — pangalawang talata','area'],['familyName','Pirma (hal. The Santos Family)']]]
+    ['Ibang texts', [['sponsorsSub','Text sa Principal Sponsors','area'],['giftsSub','Text sa Gift Suggestions','area'],['rsvpDeadline','RSVP deadline (hal. December 1, 2026)'],['thank1','Thank You — unang talata','area'],['thank2','Thank You — pangalawang talata','area'],['familyName','Pirma (hal. The Santos Family)']]]
   ];
   const defText = k => { const el = document.querySelector('[data-c="' + k + '"]'); return el ? (el.dataset.def !== undefined ? el.dataset.def : el.textContent) : ''; };
   function renderDetails(){
@@ -4283,9 +4289,6 @@ if (new URLSearchParams(location.search).has('edit')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Location photos (nasa border ng card)' }), photoRow('loc_church', 'Ceremony — picture ng simbahan'), photoRow('loc_reception', 'Reception — picture ng venue'));
     wrap.append(h('div', { class: 'ed-note', text: 'Lalabas ang picture sa mismong taas na border ng Location card. Pindutin ang ✕ para tanggalin.' }));
     }
-    wrap.append(h('div', { class: 'ed-group', text: 'Gallery' }));
-    for (let i = 1; i <= 8; i++){ const r = photoRow('gallery' + i, 'Gallery photo ' + i); const eye = galleryHideBtn(i); eye.classList.add('ed-eye'); r.append(eye); wrap.append(r); }
-    wrap.append(h('div', { class: 'ed-note', text: '🙈 hides a photo slot on the page (press Save). The gallery has 8 slots.' }));
     return wrap;
   }
 
