@@ -2287,6 +2287,7 @@ html,body{background-image:none!important}
   <button data-target="hero" class="active"><span class="tip">Cover</span></button>
   <button data-target="countdown"><span class="tip">Countdown</span></button>
   <button data-target="details"><span class="tip">Event Details</span></button>
+  <button data-target="dresscode"><span class="tip">Dress Code</span></button>
   <button data-target="gifts"><span class="tip">Gifts</span></button>
   <button data-target="sponsors"><span class="tip">Sponsors</span></button>
   <button data-target="thankyou"><span class="tip">Thank You</span></button>
@@ -2530,6 +2531,116 @@ html,body{background-image:none!important}
   </div>
 </section>
 
+<!-- ========================= DRESS CODE GUIDE =========================
+     Added section. Everything in here is editable in Edit Mode (?edit):
+       • texts ............ ✏️ Texts tab  (group "Dress Code Guide")  or 👗 Dress Code tab
+       • palette colors ... 👗 Dress Code tab  (stored in the existing siteContent/main -> data.t as dc_c1…dc_c5)
+       • outfit pictures .. 👗 Dress Code tab  (stored like every other photo: siteContent/img_dress_<name>)
+       • show/hide, background color, spacing ... 🎨 Design tab -> "Dress Code Guide"
+     Styles: <style id="dc-style"> near the end of <body>. -->
+<section class="dresscode" id="dresscode" aria-label="Dress code guide">
+  <div class="bloom" style="width:260px;height:260px;background:var(--blush);top:-50px;left:-70px;"></div>
+  <div class="bloom" style="width:240px;height:240px;background:var(--lavender);bottom:-60px;right:-60px;"></div>
+  <svg class="decor-icon gd-star" viewBox="0 0 24 24" style="width:16px;top:10%;right:10%" fill="var(--gold)" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg>
+  <svg class="decor-icon" viewBox="0 0 24 24" style="width:20px;bottom:9%;left:8%" fill="var(--blush-deep)" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.2 4.5 2.7C12 6.2 13.5 5 15.5 5 19 5 21.5 8.5 20.5 12.5 18 16.65 12 21 12 21z"/></svg>
+  <div class="container">
+    <div class="eyebrow-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 3L3 7l3 3 2-1v12h8V9l2 1 3-3-5-4c-1 2-2.5 3-4 3S9 5 8 3z"/></svg>
+      <span>What to wear</span>
+    </div>
+    <h2 class="section-title">Dress Code Guide</h2>
+    <p class="section-sub">Soft, garden-inspired tones to match Keziah&rsquo;s day. Here are a few ideas to help you choose your outfit.</p>
+
+    <div class="dc-card dc-palette">
+      <h3 class="dc-h">Color Palette</h3>
+      <ul class="dc-swatches">
+        <li class="dc-sw" data-i="0" data-hex="#F7CDD6" style="--i:0"><span class="dc-dot"></span><span class="dc-name">Blush Pink</span></li>
+        <li class="dc-sw" data-i="1" data-hex="#E1D3F3" style="--i:1"><span class="dc-dot"></span><span class="dc-name">Soft Lavender</span></li>
+        <li class="dc-sw" data-i="2" data-hex="#FCE7A6" style="--i:2"><span class="dc-dot"></span><span class="dc-name">Butter Yellow</span></li>
+        <li class="dc-sw" data-i="3" data-hex="#CBE9F0" style="--i:3"><span class="dc-dot"></span><span class="dc-name">Baby Blue</span></li>
+        <li class="dc-sw" data-i="4" data-hex="#B7C79B" style="--i:4"><span class="dc-dot"></span><span class="dc-name">Sage Green</span></li>
+      </ul>
+    </div>
+
+    <div class="dc-grid">
+      <article class="dc-card dc-outfit" style="--i:0">
+        <div class="dc-photo" data-dc="ladies">
+          <img alt="Outfit inspiration for ladies" decoding="async" loading="lazy">
+          <svg class="dc-art" viewBox="0 0 200 260" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M100 30v8M100 30a5 5 0 1 0-5-5" opacity=".7"/>
+            <path d="M100 38L56 62h88z" opacity=".55"/>
+            <path d="M84 52l3 28M116 52l-3 28"/>
+            <path d="M80 78q20 12 40 0l-5 32H85z" fill="var(--dc1)" fill-opacity=".85"/>
+            <path d="M85 110h30l36 128q-51 14-102 0z" fill="var(--dc2)" fill-opacity=".8"/>
+            <rect x="84" y="106" width="32" height="7" rx="3.5" fill="var(--dc3)" fill-opacity=".95"/>
+            <path d="M98 114c-4 44-14 84-20 124M110 114c3 44 12 84 18 124M104 114c0 40 0 84 0 124" opacity=".35"/>
+            <path d="M100 109c-8-7-17-3-14 3s11 1 14-3zM100 109c8-7 17-3 14 3s-11 1-14-3z" fill="var(--dc4)" fill-opacity=".9"/>
+          </svg>
+        </div>
+        <h3 class="dc-h">Ladies</h3>
+        <p class="dc-lead">Graceful and effortless, in soft pastel tones.</p>
+        <ul class="dc-list">
+          <li>Flowy midi or maxi dress in the palette shades</li>
+          <li>Light florals, lace or chiffon details</li>
+          <li>Flats, low heels or wedges for comfort</li>
+        </ul>
+      </article>
+
+      <article class="dc-card dc-outfit" style="--i:1">
+        <div class="dc-photo" data-dc="gentlemen">
+          <img alt="Outfit inspiration for gentlemen" decoding="async" loading="lazy">
+          <svg class="dc-art" viewBox="0 0 200 260" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M86 46L100 68 114 46" opacity=".7"/>
+            <path d="M86 46v110h28V46" fill="var(--ivory)"/>
+            <path d="M62 58l24-12 14 52-8 60H60z" fill="var(--dc4)" fill-opacity=".85"/>
+            <path d="M138 58l-24-12-14 52 8 60h32z" fill="var(--dc4)" fill-opacity=".85"/>
+            <path d="M62 58l-14 88 11 5M138 58l14 88-11 5"/>
+            <path d="M92 55l8 5-8 5zM108 55l-8 5 8 5z" fill="var(--dc1)"/>
+            <circle cx="100" cy="60" r="2.4" fill="var(--gold)"/>
+            <circle cx="100" cy="112" r="1.6" fill="var(--gold)"/><circle cx="100" cy="128" r="1.6" fill="var(--gold)"/>
+            <path d="M64 158h72l-6 88h-24l-6-58-6 58H70z" fill="var(--dc2)" fill-opacity=".8"/>
+          </svg>
+        </div>
+        <h3 class="dc-h">Gentlemen</h3>
+        <p class="dc-lead">Polished and relaxed, with a touch of color.</p>
+        <ul class="dc-list">
+          <li>Barong or a crisp long-sleeve shirt in light tones</li>
+          <li>Tailored slacks in neutral or navy</li>
+          <li>Optional vest, tie or bow tie in a palette shade</li>
+        </ul>
+      </article>
+
+      <article class="dc-card dc-outfit" style="--i:2">
+        <div class="dc-photo" data-dc="children">
+          <img alt="Outfit inspiration for children" decoding="async" loading="lazy">
+          <svg class="dc-art" viewBox="34 62 158 138" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="56" cy="92" r="8" fill="var(--dc3)" fill-opacity=".9"/><circle cx="90" cy="92" r="8" fill="var(--dc3)" fill-opacity=".9"/>
+            <path d="M58 86q15 10 30 0l-3 24H61z" fill="var(--dc1)" fill-opacity=".85"/>
+            <path d="M61 110h24l16 82q-28 10-56 0z" fill="var(--dc2)" fill-opacity=".85"/>
+            <path d="M62 108h22" stroke-width="3" stroke="var(--gold)" opacity=".8"/>
+            <path d="M73 113c-2 28-6 54-10 76M79 113c1 28 5 54 9 76" opacity=".35"/>
+            <path d="M118 84h50l-4 56h-42z" fill="var(--dc4)" fill-opacity=".85"/>
+            <path d="M118 84l-10 38 8 3M168 84l10 38-8 3"/>
+            <path d="M131 84v56M155 84v56" stroke="var(--dc1)" stroke-width="3"/>
+            <path d="M139 90l5 4-5 4zM149 90l-5 4 5 4z" fill="var(--dc3)"/>
+            <path d="M122 140h42l3 52h-15l-6-34-6 34h-15z" fill="var(--dc5)" fill-opacity=".9"/>
+          </svg>
+        </div>
+        <h3 class="dc-h">Children</h3>
+        <p class="dc-lead">Sweet, comfy outfits that are ready to play.</p>
+        <ul class="dc-list">
+          <li>Pastel dresses, rompers or mini barong sets</li>
+          <li>Soft, breathable fabrics</li>
+          <li>Comfortable shoes for running around</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="divider-flourish" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="var(--gold)"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></div>
+    <p class="dc-note">We would love for you to celebrate this special day with us in your lovely attire.</p>
+  </div>
+</section>
+
 <!-- ========================= GIFT SUGGESTIONS ========================= -->
 <section class="gifts" id="gifts">
   <svg class="decor-icon gd-star" viewBox="0 0 24 24" style="width:16px;top:12%;left:9%" fill="var(--gold)"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg>
@@ -2583,26 +2694,35 @@ html,body{background-image:none!important}
   <div class="container">
     <div class="eyebrow-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      <span>Leave us a note</span>
+      <span>With love</span>
     </div>
-    <h2 class="section-title">Guestbook</h2>
-    <p class="section-sub">Share a blessing, a wish, or a little note for Keziah and her family — it'll appear here for everyone to see.</p>
+    <h2 class="section-title">Wishes for Keziah</h2>
+    <p class="section-sub">Leave a little prayer, a sweet message, or a special wish for our little princess.</p>
 
     <form class="rsvp-form" id="guestbookForm">
       <div class="field">
         <label for="gbName">Your name</label>
         <input type="text" id="gbName" name="gbName" placeholder="Your name" required maxlength="60">
       </div>
+      <fieldset class="field wish-cats">
+        <legend>Type of wish <em>(optional)</em></legend>
+        <div class="wish-cat-row">
+          <label class="wish-cat"><input type="radio" name="gbCategory" value="Sweet Wishes"><span>Sweet Wishes</span></label>
+          <label class="wish-cat"><input type="radio" name="gbCategory" value="Prayers &amp; Blessings"><span>Prayers &amp; Blessings</span></label>
+          <label class="wish-cat"><input type="radio" name="gbCategory" value="Messages for Keziah"><span>Messages for Keziah</span></label>
+        </div>
+      </fieldset>
       <div class="field">
         <label for="gbMessage">Your message</label>
-        <textarea id="gbMessage" name="gbMessage" rows="3" placeholder="Write your message here..." required maxlength="300"></textarea>
+        <textarea id="gbMessage" name="gbMessage" rows="3" placeholder="Write your wish for Keziah here..." required minlength="2" maxlength="500"></textarea>
+        <span class="wish-count" id="gbCount" aria-live="off">0 / 500</span>
       </div>
       <p class="form-msg" id="gbStatus" role="status" aria-live="polite" hidden></p>
-      <button type="submit" class="submit-btn">Post Message</button>
+      <button type="submit" class="submit-btn">Send My Wish</button>
     </form>
 
     <div class="guestbook-list" id="guestbookList">
-      <p class="guestbook-empty" id="guestbookEmpty">Be the first to leave a note!</p>
+      <p class="guestbook-empty" id="guestbookEmpty">Be the first to leave a wish for Keziah!</p>
     </div>
   </div>
 </section>
@@ -3404,42 +3524,123 @@ html,body{background-image:none!important}
       return days + 'd ago';
     }
 
+    const CATS = ['Sweet Wishes', 'Prayers & Blessings', 'Messages for Keziah'];
+    const heartCol = collection(db, 'guestbookHearts');
+    let heartCounts = {};
+    let visitorId = '';
+    let myHearts = new Set();
+    try {
+      visitorId = localStorage.getItem('kzVisitor') || '';
+      if (!/^[A-Za-z0-9]{8,30}$/.test(visitorId)) {
+        visitorId = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+        localStorage.setItem('kzVisitor', visitorId);
+      }
+      myHearts = new Set(JSON.parse(localStorage.getItem('kzWishHearts') || '[]'));
+    } catch (_) { if (!visitorId) visitorId = Math.random().toString(36).slice(2, 14).padEnd(12, 'x'); }
+
+    const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.2 4.5 2.7C12 6.2 13.5 5 15.5 5 19 5 21.5 8.5 20.5 12.5 18 16.65 12 21 12 21z"/></svg>';
+    function paintHeart(btn){
+      const id = btn.dataset.id, n = heartCounts[id] || 0, on = myHearts.has(id);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'You sent love to this wish' : 'Send love to this wish');
+      btn.querySelector('.n').textContent = n > 0 ? String(n) : '';
+    }
+    function paintAllHearts(){ guestbookList.querySelectorAll('.wish-heart').forEach(paintHeart); }
+
+    function dateLabel(ms){
+      if (!ms) return 'Just now';
+      try { return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+      catch (_) { return timeAgo(ms); }
+    }
+
     function renderEntries(docs){
       const hid = window.__gbHidden; if (hid && hid.size) docs = docs.filter(d => !hid.has(d.id));
       guestbookList.textContent = '';
       if (docs.length === 0){
         const p = document.createElement('p');
         p.className = 'guestbook-empty';
-        p.textContent = window.__msg ? window.__msg('m_gbEmpty') : 'Be the first to leave a note!';
+        p.textContent = window.__msg ? window.__msg('m_gbEmpty') : 'Be the first to leave a wish for Keziah!';
         guestbookList.appendChild(p);
         return;
       }
       docs.forEach((d) => {
         const data = d.data();
         const entry = document.createElement('div');
-        entry.className = 'guestbook-entry';
+        entry.className = 'guestbook-entry wish-card';
+        entry.dataset.id = d.id;
 
+        const top = document.createElement('div');
+        top.className = 'wish-top';
         const nameEl = document.createElement('div');
         nameEl.className = 'gb-name';
         nameEl.textContent = data.name || 'A guest';
+        top.appendChild(nameEl);
+        if (CATS.includes(data.category)) {
+          const chip = document.createElement('span');
+          chip.className = 'wish-chip';
+          chip.textContent = data.category;
+          top.appendChild(chip);
+        }
 
         const msgEl = document.createElement('div');
         msgEl.className = 'gb-msg';
         msgEl.textContent = data.message || '';
 
+        const foot = document.createElement('div');
+        foot.className = 'wish-foot';
         const timeEl = document.createElement('span');
         timeEl.className = 'gb-time';
-        const ms = (data.createdAt && typeof data.createdAt.toMillis === 'function')
-          ? data.createdAt.toMillis()
-          : null;
-        timeEl.textContent = timeAgo(ms);
-        if (ms) timeEl.dataset.ms = ms;
+        const ms = (data.createdAt && typeof data.createdAt.toMillis === 'function') ? data.createdAt.toMillis() : null;
+        timeEl.textContent = dateLabel(ms);
 
-        entry.appendChild(nameEl);
+        const heart = document.createElement('button');
+        heart.type = 'button';
+        heart.className = 'wish-heart';
+        heart.dataset.id = d.id;
+        heart.innerHTML = HEART_SVG + '<span class="n"></span>';
+        paintHeart(heart);
+
+        foot.appendChild(timeEl);
+        foot.appendChild(heart);
+        entry.appendChild(top);
         entry.appendChild(msgEl);
-        entry.appendChild(timeEl);
+        entry.appendChild(foot);
         guestbookList.appendChild(entry);
       });
+    }
+
+    guestbookList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.wish-heart');
+      if (!btn || myHearts.has(btn.dataset.id)) return;      // one heart per visitor per wish
+      const id = btn.dataset.id;
+      myHearts.add(id);
+      heartCounts[id] = (heartCounts[id] || 0) + 1;
+      paintHeart(btn);
+      btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 500);
+      try { localStorage.setItem('kzWishHearts', JSON.stringify([...myHearts].slice(-300))); } catch (_) {}
+      try {
+        await setDoc(doc(db, 'guestbookHearts', id + '_' + visitorId), { entryId: id, createdAt: serverTimestamp() });
+      } catch (err) {
+        console.warn('Heart failed:', err);
+        myHearts.delete(id); heartCounts[id] = Math.max(0, (heartCounts[id] || 1) - 1);
+        try { localStorage.setItem('kzWishHearts', JSON.stringify([...myHearts])); } catch (_) {}
+        paintHeart(btn);
+      }
+    });
+
+    onSnapshot(query(heartCol, limit(3000)), (snap) => {
+      const c = {};
+      snap.forEach(h => { const k = h.data().entryId; if (typeof k === 'string') c[k] = (c[k] || 0) + 1; });
+      heartCounts = c;
+      paintAllHearts();
+    }, (err) => console.warn('Hearts listener error:', err));
+
+    // live character counter
+    const gbMsgEl = document.getElementById('gbMessage'), gbCountEl = document.getElementById('gbCount');
+    if (gbMsgEl && gbCountEl) {
+      const upd = () => { const n = gbMsgEl.value.length; gbCountEl.textContent = n + ' / 500'; gbCountEl.classList.toggle('near', n > 450); };
+      gbMsgEl.addEventListener('input', upd); guestbookForm.addEventListener('reset', () => setTimeout(upd));
     }
 
     window.__gbDocs = () => lastDocs; window.__gbRender = () => renderEntries(lastDocs);   // used by Edit Mode (hide messages)
@@ -3463,21 +3664,28 @@ html,body{background-image:none!important}
       e.preventDefault();
       const nameInput = document.getElementById('gbName');
       const msgInput = document.getElementById('gbMessage');
-      const name = nameInput.value.trim();
-      const message = msgInput.value.trim();
-      if (!name || !message) return;
+      const name = nameInput.value.trim().replace(/\s+/g, ' ');
+      const message = msgInput.value.trim().replace(/\n{3,}/g, '\n\n');
+      const catEl = guestbookForm.querySelector('input[name="gbCategory"]:checked');
+      const category = catEl && CATS.includes(catEl.value) ? catEl.value : '';
 
       const gbStatus = document.getElementById('gbStatus');
       const say = (t, bad) => { if (!gbStatus) return; gbStatus.textContent = t; gbStatus.classList.toggle('bad', !!bad); gbStatus.hidden = !t; };
+      if (!name) { say('Please tell us your name.', true); nameInput.focus(); return; }
+      if (!message) { say('Please write a message for Keziah.', true); msgInput.focus(); return; }
+      if (message.length < 2) { say('Your message is a little too short.', true); msgInput.focus(); return; }
+      if (message.length > 500) { say('Please keep your message under 500 characters.', true); msgInput.focus(); return; }
       const wait = 8000 - (Date.now() - lastPostAt);            // gentle anti-spam cooldown
       if (wait > 0) { say('Please wait a few seconds before posting again.', true); return; }
       const submitBtn = guestbookForm.querySelector('.submit-btn');
       submitBtn.disabled = true;
       try {
-        await addDoc(gbCol, { name: name.slice(0, 60), message: message.slice(0, 300), createdAt: serverTimestamp() });
+        const payload = { name: name.slice(0, 60), message: message.slice(0, 500), createdAt: serverTimestamp() };
+        if (category) payload.category = category;
+        await addDoc(gbCol, payload);
         lastPostAt = Date.now();
         guestbookForm.reset();
-        say('Thank you! Your message has been posted.');
+        say('Thank you! Your wish for Keziah has been posted.');
         setTimeout(() => say(''), 5000);
       } catch (err) {
         console.warn('Failed to post guestbook message:', err);
@@ -3820,8 +4028,8 @@ html,body{background-image:none!important}
      collection "siteContent"      -> doc "main" (texts + lists), docs "img_<key>" (photos)
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, setDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['details','Event Details','details'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
+import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['details','Event Details','details'],['dresscode','Dress Code Guide','dresscode'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
@@ -3886,7 +4094,7 @@ const MSGS = [
   { k:'m_sponsorTag', sec:'sponsors', label:'Tag on a sponsor who already replied', def:'Responded' },
   { k:'m_giftView', sec:'gifts', label:'Gift button (closed)', def:'View Gift Ideas' },
   { k:'m_giftHide', sec:'gifts', label:'Gift button (open)', def:'Hide Gift Ideas' },
-  { k:'m_gbEmpty', sec:'guestbook', label:'Text when there are no messages yet', def:'Be the first to leave a note!' }
+  { k:'m_gbEmpty', sec:'guestbook', label:'Text when there are no messages yet', def:'Be the first to leave a wish for Keziah!' }
 ];
 const HEX = /^#[0-9a-f]{6}$/i;
 const hexOf = v => (typeof v === 'string' && HEX.test(v)) ? v.toLowerCase() : undefined;
@@ -4107,12 +4315,26 @@ function applyImage(k){
     if (box){ const im = box.querySelector('img'); if (src){ im.src = src; box.hidden = false; } else { im.removeAttribute('src'); box.hidden = true; }
       box.parentElement.classList.toggle('has-photo', !!src); }
     const g = document.querySelector('.loc-grid'); if (g) g.classList.toggle('has-photo', !!document.querySelector('.loc-photo:not([hidden])'));
+  } else if (/^dress_(ladies|gentlemen|children)$/.test(k)){
+    const box = document.querySelector('#dresscode .dc-photo[data-dc="' + k.slice(6) + '"]'); if (!box) return;
+    const im = box.querySelector('img');
+    if (src){ im.src = src; box.classList.add('has-img'); } else { im.removeAttribute('src'); box.classList.remove('has-img'); }
   } else if (k.startsWith('gift_')){
     const i = brandList().findIndex(b => 'gift_' + b.id === k);
     if (i >= 0 && window.__setGiftLogo) window.__setGiftLogo(i, src);
   }
 }
-function applyAll(){ applyText(); applyMaps(); applyCountdown(); applySponsors(); applyGifts(); applyStyle(); applyHidden(); applyMsgs(); }
+/* ---- Dress Code Guide: palette colors live in data.t (dc_c1…dc_c5), validated as #rrggbb ---- */
+const DC_DEF = ['#F7CDD6', '#E1D3F3', '#FCE7A6', '#CBE9F0', '#B7C79B'];
+const dcColor = i => { const v = (data.t || {})['dc_c' + (i + 1)]; return (typeof v === 'string' && HEX.test(v)) ? v.toLowerCase() : DC_DEF[i].toLowerCase(); };
+function applyDress(){
+  const sec = $('dresscode'); if (!sec) return;
+  DC_DEF.forEach((d, i) => {
+    const c = dcColor(i); sec.style.setProperty('--dc' + (i + 1), c);
+    const sw = sec.querySelector('.dc-sw[data-i="' + i + '"]'); if (sw) sw.dataset.hex = c.toUpperCase();
+  });
+}
+function applyAll(){ applyText(); applyMaps(); applyCountdown(); applySponsors(); applyGifts(); applyStyle(); applyHidden(); applyMsgs(); applyDress(); }
 
 tagText();   // make every remaining text editable (must run before the first apply)
 /* instant first paint from the last saved texts (images follow when Firestore answers) */
@@ -4202,8 +4424,8 @@ if (new URLSearchParams(location.search).has('edit')) {
     };
     img.src = url;
   }); }
-  const SIZE = { hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000], loc: [700, 160000] };
-  const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('gift_') ? 'gift' : k.startsWith('loc_') ? 'loc' : k] || [1200, 380000];
+  const SIZE = { hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000], loc: [700, 160000], dress: [900, 220000] };
+  const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('dress_') ? 'dress' : k.startsWith('gift_') ? 'gift' : k.startsWith('loc_') ? 'loc' : k] || [1200, 380000];
 
   async function saveImg(k, dataUrl){
     imgs[k] = dataUrl; applyImage(k); refresh();
@@ -4464,7 +4686,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   }
   function renderBgTab(){
     const wrap = h('div', null, h('div', { class: 'ed-note', text: 'Background ng bawat section. Fill = pupunuin ang section; Fit height = buong taas ng image.' }));
-    SECTIONS.filter(x => x[0] !== 'invitecard').forEach(([id, label]) => {
+    SECTIONS.filter(x => x[0] !== 'invitecard' && x[0] !== 'dresscode').forEach(([id, label]) => {
       const d = cache[id], on = !!(d && d.img);
       const inp = h('input', { type: 'file', accept: 'image/*', hidden: '' });
       const up = h('button', { type: 'button', text: on ? 'Palitan' : 'Upload', onclick: () => inp.click() });
@@ -4560,14 +4782,21 @@ if (new URLSearchParams(location.search).has('edit')) {
   /* --- tab: Guestbook (hide messages, texts are under Texts) --- */
   function renderGuestTab(){
     const wrap = h('div'), docs = (window.__gbDocs && window.__gbDocs()) || [], hidden = new Set(data.hideGb || []);
-    wrap.append(h('div', { class: 'ed-note', text: 'Hide any message you don’t want guests to see, then press Save. (The newest 50 are shown. Hidden messages stay stored; they just don’t appear on the page.) The Guestbook title and texts are in the ✏️ Texts tab.' }));
+    wrap.append(h('div', { class: 'ed-note', text: 'Moderate the wishes: 🙈 Hide removes a wish from the page (still stored; press Save), 🗑 Delete removes it permanently (you must be signed in as the owner). The newest 50 are shown. The section title and texts are in the ✏️ Texts tab.' }));
     if (!docs.length) wrap.append(h('div', { class: 'ed-note', text: 'No messages yet.' }));
     docs.forEach(d => {
       const x = d.data(), off = hidden.has(d.id);
       const btn = h('button', { type: 'button', text: off ? '👁 Show' : '🙈 Hide', onclick: () => {
         const s = new Set(data.hideGb || []); if (s.has(d.id)) s.delete(d.id); else s.add(d.id);
         data.hideGb = [...s]; applyHidden(); markDirty(); refresh(); } });
-      wrap.append(h('div', { class: 'ed-card' + (off ? ' off' : '') }, h('strong', { text: x.name || 'A guest' }), h('div', { class: 'ed-gbmsg', text: x.message || '' }), btn));
+      const del = h('button', { type: 'button', text: '🗑 Delete', style: 'margin-left:8px', onclick: async () => {
+        if (!authUser) { alert('Please sign in as the owner first (Login tab) to delete messages.'); return; }
+        if (!confirm('Permanently delete this wish from ' + (x.name || 'a guest') + '? This cannot be undone.')) return;
+        try { await deleteDoc(doc(db, 'guestbook', d.id)); }
+        catch (err) { console.warn(err); alert('Could not delete. Make sure the latest firestore.rules are published and you are signed in as the owner.'); }
+      } });
+      const catTxt = x.category ? ' · ' + x.category : '';
+      wrap.append(h('div', { class: 'ed-card' + (off ? ' off' : '') }, h('strong', { text: (x.name || 'A guest') + catTxt }), h('div', { class: 'ed-gbmsg', text: x.message || '' }), btn, del));
     });
     return wrap;
   }
@@ -4651,7 +4880,7 @@ if (new URLSearchParams(location.search).has('edit')) {
       if (id !== 'gate' && id !== 'hero') in2.append(rangeCtl('Space above & below', 0, 240, 8, () => g().pad, v => put(x(), 'pad', v), 'px', 64));
       in2.append(checkCtl('Show flowers, stars & decorations', () => g().deco !== false, v => put(x(), 'deco', v ? undefined : false)));
       in2.append(h('div', { class: 'ed-note', text: 'A background color replaces the default picture. A picture uploaded in 🌄 Backgrounds always comes first.' }),
-        h('button', { type: 'button', text: '🌄 Change this section’s picture', onclick: () => { tab = 'bg'; refresh(); } }));
+        ...(id === 'dresscode' ? [] : [h('button', { type: 'button', text: '🌄 Change this section’s picture', onclick: () => { tab = 'bg'; refresh(); } })]));
       wrap.append(d2);
     });
     wrap.append(h('button', { type: 'button', class: 'ed-danger', text: '↺ Reset ALL fonts, colors & designs to original', onclick: () => {
@@ -4682,6 +4911,7 @@ if (new URLSearchParams(location.search).has('edit')) {
     else if (e.target.closest('#galleryGrid .gallery-item,.cd-photo-inner,.poster-frame')) go = ['photos'];
     else if (e.target.closest('#sponsorGrid')) go = ['sponsors'];
     else if (e.target.closest('#giftGrid')) go = ['gifts'];
+    else if (e.target.closest('#dresscode .dc-photo,#dresscode .dc-sw')) go = ['dress'];
     else if (e.target.closest('.guestbook-entry')) go = ['guestbook'];
     else { const sec = SECTIONS.find(([, , el]) => { const n = $(el); return n && n.contains(e.target); }); if (sec) go = ['design', sec[0]]; }
     if (!go) return;
@@ -4696,8 +4926,36 @@ if (new URLSearchParams(location.search).has('edit')) {
   panel.append(h('div', { class: 'ed-head' }, h('h4', { text: 'Edit your invitation' }), pickBtn, minBtn), h('div', { class: 'ed-hint', text: 'Changes show on the page instantly. Press Save to publish them to every guest. Photos and backgrounds save by themselves.' }), tabsBar, body, foot);
   document.body.append(fab, panel);
 
+  /* --- tab: Dress Code (palette colors, the 3 outfit pictures, and every text of the Dress Code Guide section) --- */
+  function renderDressTab(){
+    const wrap = h('div'), nameKeys = new Set();
+    wrap.append(h('div', { class: 'ed-note', text: 'Dress Code Guide: change the palette colors, the three outfit pictures and every text of the section. Colors and texts change on the page instantly — press Save to publish them. Pictures save as soon as you upload them. ✕ = back to the original. Show/hide the whole section or change its background in 🎨 Design.' }));
+    wrap.append(h('div', { class: 'ed-group', text: 'Color palette' }));
+    DC_DEF.forEach((def, i) => {
+      const k = 'dc_c' + (i + 1);
+      const nmEl = document.querySelector('#dresscode .dc-sw[data-i="' + i + '"] [data-c]');
+      const col = h('input', { type: 'color', value: dcColor(i), title: 'Pick a color', 'aria-label': 'Swatch ' + (i + 1) + ' color' });
+      const hex = h('input', { type: 'text', value: dcColor(i).toUpperCase(), maxlength: '7', placeholder: '#RRGGBB', 'aria-label': 'Swatch ' + (i + 1) + ' hex code' });
+      const rst = h('button', { type: 'button', title: 'Back to the original color', text: '✕', onclick: () => { delete data.t[k]; applyDress(); markDirty(); refresh(); } });
+      rst.style.visibility = data.t[k] ? 'visible' : 'hidden';
+      col.oninput = () => { data.t[k] = col.value.toLowerCase(); hex.value = col.value.toUpperCase(); rst.style.visibility = 'visible'; applyDress(); markDirty(); };
+      hex.oninput = () => { const v = toHex6(hex.value); if (v){ data.t[k] = v; col.value = v; rst.style.visibility = 'visible'; applyDress(); markDirty(); } };
+      const card = h('div', { class: 'ed-card' });
+      if (nmEl){ nameKeys.add(nmEl.dataset.c); card.append(textField(nmEl.dataset.c, 'Swatch ' + (i + 1) + ' name', nmEl.dataset.def !== undefined ? nmEl.dataset.def : nmEl.textContent)); }
+      card.append(h('div', { class: 'dc-ed-col' }, col, hex, rst));
+      wrap.append(card);
+    });
+    wrap.append(h('div', { class: 'ed-group', text: 'Outfit pictures' }));
+    wrap.append(h('div', { class: 'ed-note', text: 'Upload a picture to replace the illustration (portrait photos look best). ✕ brings the illustration back.' }));
+    [['ladies', 'Ladies'], ['gentlemen', 'Gentlemen'], ['children', 'Children']].forEach(([n, l]) => wrap.append(photoRow('dress_' + n, l + ' — outfit picture')));
+    wrap.append(h('div', { class: 'ed-group', text: 'Texts' }));
+    Object.entries(autoMeta).filter(([k, m]) => m.sec === 'dresscode' && !nameKeys.has(k))
+      .forEach(([k, m]) => wrap.append(textField(k, m.label, m.def, { area: m.def.length > 60 })));
+    return wrap;
+  }
+
   /* --- tab plumbing --- */
-  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['photos','🖼 Photos',renderPhotos,false],['card','💌 Invitation Card',renderCardTab,false],['responses','📋 Responses',renderResponsesTab,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
+  const TABS = [['details','📝 Details',renderDetails,true],['texts','✏️ Texts',renderTextsTab,true],['dress','👗 Dress Code',renderDressTab,true],['photos','🖼 Photos',renderPhotos,false],['card','💌 Invitation Card',renderCardTab,false],['responses','📋 Responses',renderResponsesTab,false],['sponsors','👪 Ninong/Ninang',renderSponsorsTab,true],['gifts','🎁 Gifts',renderGiftsTab,true],['guestbook','💬 Guestbook',renderGuestTab,true],['design','🎨 Design',renderDesignTab,true],['bg','🌄 Backgrounds',renderBgTab,false]];
   let tab = 'details';
   function refresh(){
     tabsBar.innerHTML = '';
@@ -6311,7 +6569,38 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 
 <style id="kz-hide-invitecard">#inviteCardSec{display:none!important}</style>
 
-<style id="kz-hide-guestbook">#guestbook{display:none!important}</style>
+<style id="kz-wishes-css">
+/* ===== Wishes for Keziah (upgraded Guestbook) ===== */
+#guestbookForm .wish-cats{border:0;padding:0;margin:0;min-width:0}
+#guestbookForm .wish-cats legend{padding:0;margin-bottom:8px;font-family:var(--sans);font-weight:600;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-text)}
+#guestbookForm .wish-cats legend em{font-style:normal;opacity:.7;letter-spacing:.12em}
+.wish-cat-row{display:flex;flex-wrap:wrap;gap:8px}
+.wish-cat{position:relative;cursor:pointer}
+.wish-cat input{position:absolute;opacity:0;pointer-events:none}
+.wish-cat span{display:inline-block;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #E4D3B2;font-family:var(--sans);font-size:.66rem;letter-spacing:.06em;color:var(--ink-soft);transition:all .2s ease}
+.wish-cat:hover span{border-color:var(--gold)}
+.wish-cat input:checked + span{background:linear-gradient(135deg,#4A3D31,#2D241C);border-color:#2D241C;color:#F6E9C9}
+.wish-cat input:focus-visible + span{box-shadow:0 0 0 3px rgba(201,167,106,.4)}
+.wish-count{align-self:flex-end;font-family:var(--sans);font-size:.6rem;letter-spacing:.1em;color:var(--ink-soft)}
+.wish-count.near{color:#B0663E}
+.guestbook-list{gap:14px;max-height:min(520px,70svh);padding:4px 6px 4px 2px}
+.guestbook-entry.wish-card{padding:16px 18px 12px 38px;border-radius:16px}
+.wish-card .wish-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
+.wish-card .gb-name{margin:0;font-family:var(--serif);font-style:italic;font-size:1.08rem;color:var(--gold-text)}
+.wish-card .wish-chip{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(216,190,134,.28);border:1px solid rgba(184,145,79,.35);font-family:var(--sans);font-size:.5rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text)}
+.wish-card .gb-msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.wish-card .wish-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.wish-card .gb-time{display:block;margin:0}
+.wish-heart{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid transparent;border-radius:999px;background:transparent;color:#B98592;cursor:pointer;font-family:var(--sans);font-size:.68rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .2s,color .2s}
+.wish-heart svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;transition:transform .25s,fill .2s}
+.wish-heart:hover{background:rgba(217,145,159,.14)}
+.wish-heart:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wish-heart.on{color:#D9919F}.wish-heart.on svg{fill:currentColor;stroke:currentColor}
+.wish-heart.pop svg{animation:wishPop .45s ease}
+@keyframes wishPop{40%{transform:scale(1.4)}}
+@media (max-width:480px){.wish-cat span{padding:7px 11px}.guestbook-entry.wish-card{padding-left:34px}}
+@media (prefers-reduced-motion:reduce){.wish-heart.pop svg{animation:none}}
+</style>
 <style id="kz-butterflies-css">
 #kzButterflies{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.6s ease}
 #kzButterflies.on{opacity:1}
@@ -6368,5 +6657,85 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
   }catch(e){}
 })();
 </script>
+<style id="dc-style">
+/* ===== Dress Code Guide (added section) — reuses the site's variables, fonts, card treatment and reveal motion ===== */
+.dresscode{
+  --dc1:#F7CDD6; --dc2:#E1D3F3; --dc3:#FCE7A6; --dc4:#CBE9F0; --dc5:#B7C79B;   /* swatches; Edit Mode > Dress Code overrides these */
+  background-color:#FBF8F1;
+  container-type:inline-size;   /* layout follows the section's own width (the site frames sections as a portrait card on desktop) */
+}
+.dresscode > .container{ max-width:1040px; }
+.dresscode .section-sub{ margin-bottom:40px; }
+.dc-card{
+  position:relative; background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,255,255,.88));
+  border:1px solid rgba(255,255,255,.8); border-radius:var(--radius-md); box-shadow:var(--shadow);
+  padding:clamp(24px,6vw,36px) clamp(20px,5vw,30px); text-align:center;
+  transition:transform .35s ease, box-shadow .35s ease;
+}
+.dc-card::before{
+  content:''; position:absolute; top:0; left:14%; right:14%; height:3px; border-radius:0 0 6px 6px;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:.7;
+}
+.dc-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow-lift); }
+.dc-h{ font-family:var(--serif); font-weight:500; font-size:clamp(1.45rem,4vw,1.75rem); color:var(--ink); margin-bottom:6px; }
+
+/* palette */
+.dc-palette{ max-width:640px; margin:0 auto 34px; }
+.dc-palette .dc-h{ margin-bottom:22px; }
+.dc-swatches{ list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:clamp(16px,4vw,30px) clamp(8px,3vw,28px); }
+.dc-sw{ width:clamp(80px,22vw,104px); display:flex; flex-direction:column; align-items:center; gap:8px; }
+.dc-dot{
+  display:block; width:clamp(56px,16vw,78px); aspect-ratio:1; border-radius:50%;
+  background:var(--dc1);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.78), 0 0 0 1px rgba(184,145,79,.5), 0 12px 22px -12px rgba(74,63,53,.45);
+  transition:transform .35s ease;
+}
+.dc-sw[data-i="0"] .dc-dot{ background:var(--dc1); } .dc-sw[data-i="1"] .dc-dot{ background:var(--dc2); }
+.dc-sw[data-i="2"] .dc-dot{ background:var(--dc3); } .dc-sw[data-i="3"] .dc-dot{ background:var(--dc4); }
+.dc-sw[data-i="4"] .dc-dot{ background:var(--dc5); }
+.dc-sw:hover .dc-dot{ transform:translateY(-3px) scale(1.04); }
+.dc-name{ font-family:var(--serif); font-style:italic; font-size:clamp(.98rem,3.4vw,1.08rem); line-height:1.2; color:var(--ink); }
+.dc-sw::after{ content:attr(data-hex); font-size:.66rem; letter-spacing:.14em; color:var(--ink-soft); }
+
+/* outfits */
+.dc-grid{ display:grid; grid-template-columns:1fr; gap:22px; max-width:440px; margin:0 auto; }
+@container (min-width:760px){ .dc-grid{ grid-template-columns:repeat(3,1fr); gap:24px; max-width:none; } .dc-photo{ aspect-ratio:4/5; } }
+.dc-outfit{ display:flex; flex-direction:column; align-items:center; }
+.dc-photo{
+  position:relative; width:100%; aspect-ratio:1/1; margin-bottom:20px; overflow:hidden;
+  border-radius:calc(var(--radius-md) - 8px);
+  background:linear-gradient(165deg, #FFFEFA 0%, var(--ivory-deep) 100%);
+  border:1px solid rgba(184,145,79,.45);
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.7), inset 0 0 0 6px rgba(184,145,79,.22);
+  display:flex; align-items:center; justify-content:center;
+}
+.dc-photo .dc-art{ width:auto; height:88%; max-width:80%; }
+.dc-photo img{ display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.dc-photo.has-img img{ display:block; }
+.dc-photo.has-img .dc-art{ display:none; }
+.dc-lead{ font-family:var(--serif); font-style:italic; font-size:1.12rem; color:var(--gold); margin-bottom:12px; }
+.dc-list{ list-style:none; width:100%; text-align:center; }
+.dc-list li{ font-size:.97rem; color:var(--ink-soft); padding:9px 6px; border-top:1px solid rgba(74,63,53,.08); }
+.dc-list li:first-child{ border-top:0; padding-top:4px; }
+
+.dresscode .divider-flourish{ margin:38px auto 20px; }
+.dc-note{
+  text-align:center; max-width:460px; margin:0 auto; font-family:var(--serif); font-style:italic;
+  font-size:clamp(1.2rem,3.6vw,1.45rem); line-height:1.45; color:var(--ink);
+}
+
+/* gentle fade-ins: cards & swatches step in one after another when the block scrolls into view
+   (the site's own scroll-reveal adds .is-in to the block; without it everything is simply visible) */
+@keyframes dcFade{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+@keyframes dcPop{ from{ opacity:0; transform:scale(.86); } to{ opacity:1; transform:none; } }
+.dc-grid.is-in .dc-card{ animation:dcFade 1s cubic-bezier(.22,.68,.36,1) calc(var(--i,0) * 140ms + 120ms) backwards; }
+.dc-palette.is-in .dc-sw{ animation:dcPop .9s cubic-bezier(.22,.68,.36,1) calc(var(--i,0) * 110ms + 160ms) backwards; }
+@media (prefers-reduced-motion:reduce){ .dc-grid.is-in .dc-card, .dc-palette.is-in .dc-sw{ animation:none; } .dc-card, .dc-dot{ transition:none; } }
+
+/* Edit Mode panel bits for the Dress Code tab */
+#bgEditPanel .dc-ed-col{ display:flex; align-items:center; gap:8px; margin-top:6px; }
+#bgEditPanel .dc-ed-col input[type=color]{ width:44px; height:36px; padding:0; flex-shrink:0; }
+#bgEditPanel .dc-ed-col input[type=text]{ flex:1; min-width:0; font-family:monospace; text-transform:uppercase; }
+</style>
 </body>
 </html>

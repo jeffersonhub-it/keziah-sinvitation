@@ -67,3 +67,20 @@ Hanggang hindi napapalitan ang email sa rules, hindi makakapag-save ang Edit Mod
 - Ang RSVP, guestbook at Ninong/Ninang responses ay nababasa pa rin ng publiko (ayon sa napagkasunduan); ang pagsulat lang ang may limitasyon.
 - **Ninong/Ninang:** ang "Responded" ng bawat pangalan ay naka-link sa mismong pangalan. Kapag pinalitan ang pangalan, bagong response slot ito (nananatili pa rin sa Firestore ang lumang response).
 - Ang lumang `presence` documents ay hindi na binibilang; pwede mo silang burahin sa Console (Firestore -> presence) kung gusto mong linisin.
+
+---
+
+# Dress Code Guide (added section)
+
+Open `?edit`, tap 🎨, then use the **👗 Dress Code** tab:
+- **Color palette** – 5 swatches: pick a color or type a hex code; rename each swatch. ✕ = original color.
+- **Outfit pictures** – upload a picture for Ladies / Gentlemen / Children (replaces the illustration). ✕ = back to the illustration. Pictures save automatically.
+- **Texts** – every text in the section (also listed under ✏️ Texts → "Dress Code Guide").
+- Press **💾 Save changes** to publish colors and texts. Show/hide the section, background color and spacing are in 🎨 Design → "Dress Code Guide".
+
+Stored in the existing `siteContent/main` -> `data.t` (`dc_c1`…`dc_c5` + text keys) and `siteContent/img_dress_ladies|gentlemen|children`. No rules change needed. The section has no entry in 🌄 Backgrounds (that collection only accepts the original section names).
+
+## Wishes for Keziah (upgraded Guestbook)
+- The Guestbook is now "Wishes for Keziah": optional categories, heart reactions, dates. Existing messages are untouched and still shown.
+- **Publish the updated `firestore.rules`** (Firebase Console > Firestore > Rules). Without it, category posts, hearts and owner Delete are rejected.
+- Edit Mode > Guestbook tab: 🙈 Hide (page only) or 🗑 Delete (permanent; sign in as owner first).

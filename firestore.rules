@@ -47,18 +47,38 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ---- Guestbook ----
+    // ---- Guestbook / "Wishes for Keziah" ----
+    // Existing entries (name, message, createdAt) stay valid. New optional field: category.
+    // Guests can only create; the owner can also delete (Edit Mode > Guestbook > Delete).
     match /guestbook/{entryId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['name','message','createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['name','message','category','createdAt'])
+                    && request.resource.data.keys().hasAll(['name','message','createdAt'])
                     && request.resource.data.name is string
                     && request.resource.data.message is string
                     && request.resource.data.name.size() > 0
-                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() > 1
                     && request.resource.data.name.size() <= 60
-                    && request.resource.data.message.size() <= 300
+                    && request.resource.data.message.size() <= 500
+                    && (!('category' in request.resource.data)
+                        || request.resource.data.category in ['Sweet Wishes', 'Prayers & Blessings', 'Messages for Keziah'])
                     && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isOwner();
+    }
+
+    // ---- Heart reactions on wishes (one doc per visitor+wish; create only) ----
+    // Doc ID = <wishId>_<anonymous visitor id>. No names or personal data are stored.
+    match /guestbookHearts/{heartId} {
+      allow read: if true;
+      allow create: if heartId.matches('[A-Za-z0-9]{1,40}_[A-Za-z0-9]{6,40}')
+                    && request.resource.data.keys().hasOnly(['entryId','createdAt'])
+                    && request.resource.data.entryId is string
+                    && heartId.split('_')[0] == request.resource.data.entryId
+                    && exists(/databases/$(database)/documents/guestbook/$(request.resource.data.entryId))
+                    && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner();
     }
 
     // ---- Ninong/Ninang RSVP (one response per name; create only) ----
