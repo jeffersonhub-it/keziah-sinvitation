@@ -3412,7 +3412,7 @@ html,body{background-image:none!important}
   import {
     getFirestore, doc, onSnapshot, setDoc, increment,
     collection, serverTimestamp,
-    addDoc, query, orderBy, limit, where, getCountFromServer, Timestamp
+    addDoc, getDocs, query, orderBy, limit, where, getCountFromServer, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -3755,13 +3755,27 @@ html,body{background-image:none!important}
 
     window.__gbDocs = () => lastDocs; window.__gbRender = () => renderEntries(lastDocs);   // used by Edit Mode (hide messages)
     const gbQuery = query(gbCol, orderBy('createdAt', 'desc'), limit(50));
-    onSnapshot(gbQuery, (snap) => {
-      lastDocs = snap.docs;
-      renderEntries(lastDocs);
-      if (window.__gbChanged) window.__gbChanged();
-    }, (err) => {
-      console.warn('Guestbook listener error:', err);
-    });
+    let gbLive = false;                                   // true while the realtime listener is healthy
+    function gbFetchOnce(){                               // one-off read, used only if the realtime listener is down
+      return getDocs(gbQuery).then((snap) => {
+        lastDocs = snap.docs; renderEntries(lastDocs);
+        if (window.__gbChanged) window.__gbChanged();
+      }).catch((err) => console.error('[Guestbook] getDocs failed | code:', err && err.code, '| message:', err && err.message, err));
+    }
+    function gbListen(){
+      onSnapshot(gbQuery, (snap) => {
+        gbLive = true;
+        lastDocs = snap.docs;
+        renderEntries(lastDocs);
+        if (window.__gbChanged) window.__gbChanged();
+      }, (err) => {
+        gbLive = false;
+        console.error('[Guestbook] realtime listener error | code:', err && err.code, '| message:', err && err.message, err);
+        gbFetchOnce();
+        setTimeout(gbListen, 15000);                      // a failed listener is dead for good, so re-attach it
+      });
+    }
+    gbListen();
 
     // Refresh "time ago" labels periodically without waiting for a new message.
     // (only the labels are touched — the list is not rebuilt, so nothing flickers)
@@ -3783,23 +3797,38 @@ html,body{background-image:none!important}
       const say = (t, bad) => { if (!gbStatus) return; gbStatus.textContent = t; gbStatus.classList.toggle('bad', !!bad); gbStatus.hidden = !t; };
       if (!name) { say('Please tell us your name.', true); nameInput.focus(); return; }
       if (!message) { say('Please write a message for Keziah.', true); msgInput.focus(); return; }
-      if (message.length < 2) { say('Your message is a little too short.', true); msgInput.focus(); return; }
-      if (message.length > 500) { say('Please keep your message under 500 characters.', true); msgInput.focus(); return; }
+      // firestore.rules counts characters (code points), JS .length counts UTF-16 units: a lone emoji has length 2 but size() 1
+      const msgChars = Array.from(message).length;
+      if (msgChars < 2) { say('Your message is a little too short.', true); msgInput.focus(); return; }
+      if (msgChars > 500) { say('Please keep your message under 500 characters.', true); msgInput.focus(); return; }
       const wait = 8000 - (Date.now() - lastPostAt);            // gentle anti-spam cooldown
       if (wait > 0) { say('Please wait a few seconds before posting again.', true); return; }
       const submitBtn = guestbookForm.querySelector('.submit-btn');
       submitBtn.disabled = true;
+      // Mirror of the guestbook rules in firestore.rules: keys = name, message, [category], createdAt (server time).
+      // Strings are cut by code points (not UTF-16 units) so an emoji is never split in half at the limit.
+      const cut = (str, n) => Array.from(str).slice(0, n).join('');
+      const payload = { name: cut(name, 60), message: cut(message, 500), createdAt: serverTimestamp() };
+      if (category) payload.category = category;
       try {
-        const payload = { name: name.slice(0, 60), message: message.slice(0, 500), createdAt: serverTimestamp() };
-        if (category) payload.category = category;
-        await addDoc(gbCol, payload);
+        // addDoc() waits for the server; without this timeout a blocked/offline connection would hang forever with no error
+        const ref = await Promise.race([
+          addDoc(gbCol, payload),
+          new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('Timed out waiting for Firestore (no response in 15s). Check the connection, the Firestore database and the API-key / domain restrictions.'), { code: 'timeout' })), 15000))
+        ]);
         lastPostAt = Date.now();
         guestbookForm.reset();
         say('Thank you! Your wish for Keziah has been posted.');
         setTimeout(() => say(''), 5000);
+        // Realtime listener normally shows the new wish at once. If it is down, read the list once so the wish still appears.
+        setTimeout(() => { if (!gbLive || !lastDocs.some(d => d.id === ref.id)) gbFetchOnce(); }, 1500);
       } catch (err) {
-        console.warn('Failed to post guestbook message:', err);
-        say("Couldn't post your message. Please check your connection and try again.", true);
+        // the REAL reason, for the browser console (F12): e.g. permission-denied, unavailable, failed-precondition, invalid-argument
+        console.error('[Guestbook] Failed to save wish | code:', err && err.code, '| message:', err && err.message, '| payload keys:', Object.keys(payload), err);
+        const code = err && err.code;
+        say(code === 'permission-denied' ? "Couldn't post your message: the server did not accept it. Please try again later."
+          : (code === 'unavailable' || code === 'timeout') ? "Couldn't reach the server. Please check your connection and try again."
+          : "Couldn't post your message. Please try again.", true);
       } finally {
         submitBtn.disabled = false;
       }
@@ -6955,5 +6984,19 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
   setTimeout(sync,1500);setTimeout(sync,5000);
 })();
 </script>
+<style id="kz-faq-dress-bg">
+/* Background for "Good to know" + "Dress Code Guide": soft floral pictures with a light cream wash so the text stays easy to read.
+   A picture or color chosen in ?edit (data-custom-bg / Design tab) still wins over these. */
+.faq:not([data-custom-bg]){
+  background-color:#FBF3EC!important;
+  background-image:linear-gradient(180deg,rgba(255,250,244,.35),rgba(255,250,244,.10) 50%,rgba(255,250,244,.35)),url('images/bg-details.jpg')!important;
+  background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
+}
+.dresscode:not([data-custom-bg]){
+  background-color:#FCF4EE!important;
+  background-image:linear-gradient(180deg,rgba(255,250,244,.40),rgba(255,250,244,.12) 50%,rgba(255,250,244,.40)),url('images/bg-countdown.jpg')!important;
+  background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
+}
+</style>
 </body>
 </html>
