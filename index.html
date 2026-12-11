@@ -2130,7 +2130,7 @@ html,body{background-image:none!important}
 #kzGal>.container{width:100%}
 #kzGal .kzg-title{font-family:var(--serif);font-weight:500;font-size:clamp(2rem,6vw,2.9rem);color:var(--ink);margin:6px 0 4px}
 #kzGal .kzg-sub{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.05rem;margin:0 0 22px}
-.kzg-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+.kzg-track{display:flex;gap:0;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   overscroll-behavior-x:contain;padding:26px 0 34px;scroll-behavior:smooth}
 .kzg-track::-webkit-scrollbar{display:none}
 .kzg-slide{flex:0 0 100%;display:flex;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
@@ -2427,32 +2427,20 @@ html,body{background-image:none!important}
   <div class="hero-scroll"><span>Scroll to open</span><div class="chevron"></div></div>
 </section>
 
-<!-- ========================= BABY GALLERY (3 swipe photos) ========================= -->
+<!-- ========================= BABY GALLERY (single photo) ========================= -->
 <section id="kzGal" aria-label="Baby photo gallery">
   <div class="container">
     <div class="eyebrow-mark kzg-rise"><span>Little moments</span></div>
     <h2 class="kzg-title kzg-rise">Baby Keziah</h2>
-    <p class="kzg-sub kzg-rise">Swipe to see our little angel</p>
+    <p class="kzg-sub kzg-rise">Our little angel</p>
     <div class="kzg-rise">
-      <div class="kzg-track" id="kzgTrack" role="group" aria-roledescription="carousel" aria-label="Baby photos" tabindex="0">
+      <div class="kzg-track" id="kzgTrack" role="group" aria-label="Baby photo">
         <div class="kzg-slide"><div class="kzg-card">
           <div class="kzg-glow"></div>
-          <div class="kzg-photo"><img src="photo1.jpg" alt="Baby Keziah photo 1" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
+          <div class="kzg-photo"><img src="photo1.jpg" alt="Baby Keziah" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
           <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
         </div><div class="kzg-slidecap">Our little blessing</div></div>
-        <div class="kzg-slide"><div class="kzg-card">
-          <div class="kzg-glow"></div>
-          <div class="kzg-photo"><img src="photo2.jpg" alt="Baby Keziah photo 2" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
-          <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
-        </div><div class="kzg-slidecap">Sweet smiles</div></div>
-        <div class="kzg-slide"><div class="kzg-card">
-          <div class="kzg-glow"></div>
-          <div class="kzg-photo"><img src="photo3.jpg" alt="Baby Keziah photo 3" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
-          <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
-        </div><div class="kzg-slidecap">Forever loved</div></div>
       </div>
-      <div class="kzg-dots" id="kzgDots"></div>
-      <div class="kzg-hint"><span>Swipe</span> <b>&rarr;</b></div>
     </div>
   </div>
 </section>
@@ -2544,7 +2532,7 @@ html,body{background-image:none!important}
             <div class="cd-photo-inner">
               <!-- Replace src below with the baby's photo file (e.g. baby.jpg) -->
               <img src="baby.jpg" alt="Keziah" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-              <svg style="display:none" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.3"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+              <svg style="display:none" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M6.5 9h11"/></svg>
             </div>
           </div>
         </div>
@@ -4325,7 +4313,6 @@ function buildCss(){
   });
   const hg = (data.hideGal || []).filter(n => Number.isInteger(n) && n >= 1 && n <= 8);
   hg.forEach(n => r.push('#galleryGrid .gallery-item:nth-child(' + n + '){' + (IS_EDIT ? 'opacity:.3!important' : 'display:none!important') + '}'));
-  hg.filter(n => n <= 3).forEach(n => r.push('#kzgTrack .kzg-slide:nth-child(' + n + '){' + (IS_EDIT ? 'opacity:.3!important' : 'display:none!important') + '}'));
   Object.keys(s.es).forEach(k => {
     const x = s.es[k];
     rule('body#p5 [data-c="' + k + '"]', [x.c && 'color:' + x.c + '!important', x.b && 'font-weight:700!important', x.i && 'font-style:italic!important', x.z && 'zoom:' + (x.z / 100) + '!important']);
@@ -4425,12 +4412,17 @@ function applyImage(k){
       if (im.getAttribute('src') !== src){ im.classList.remove('ready'); im.onload = () => im.classList.add('ready'); im.src = src; if (im.complete) im.classList.add('ready'); }
       if (dl) dl.href = src; sec.hidden = false;
     } else { sec.hidden = true; im.classList.remove('ready'); im.removeAttribute('src'); if (dl) dl.removeAttribute('href'); }
+  } else if (k === 'invbg'){
+    /* custom background for the 2nd screen ("You are Invited"); removing it restores the built-in look */
+    const st = $('icStage'), bg = st && st.querySelector('.ics-bg'); if (!bg) return;
+    if (src){ bg.style.backgroundImage = 'url("' + src + '")'; st.classList.add('has-bg'); }
+    else { bg.style.removeProperty('background-image'); st.classList.remove('has-bg'); }
   } else if (k === 'baby'){
     setPhoto(document.querySelector('.cd-photo-inner img'), src, 'baby.jpg');
   } else if (/^gallery[1-8]$/.test(k)){
     const n = +k.slice(7);
     setPhoto(document.querySelector('#galleryGrid .gallery-item:nth-child(' + n + ') img'), src, 'photo' + n + '.jpg');
-    if (n <= 3) setPhoto(document.querySelector('#kzgTrack .kzg-slide:nth-child(' + n + ') .kzg-photo img'), src, 'photo' + n + '.jpg');
+    if (n === 1) setPhoto(document.querySelector('#kzgTrack .kzg-slide .kzg-photo img'), src, 'photo1.jpg');
   } else if (k === 'loc_church' || k === 'loc_reception'){
     const box = document.querySelector('.loc-photo[data-loc="' + k.slice(4) + '"]');
     if (box){ const im = box.querySelector('img'); if (src){ im.src = src; box.hidden = false; } else { im.removeAttribute('src'); box.hidden = true; }
@@ -4541,7 +4533,7 @@ if (new URLSearchParams(location.search).has('edit')) {
     };
     img.src = url;
   }); }
-  const SIZE = { hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000], loc: [700, 160000], dress: [900, 220000] };
+  const SIZE = { invbg: [1600, 560000], hero: [1400, 520000], baby: [900, 260000], gallery: [1200, 380000], gift: [450, 110000], loc: [700, 160000], dress: [900, 220000] };
   const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('dress_') ? 'dress' : k.startsWith('gift_') ? 'gift' : k.startsWith('loc_') ? 'loc' : k] || [1200, 380000];
 
   async function saveImg(k, dataUrl){
@@ -4623,9 +4615,11 @@ if (new URLSearchParams(location.search).has('edit')) {
     const wrap = h('div');
     wrap.append(h('div', { class: 'ed-group', text: 'Main page / Cover' }), photoRow('hero', 'Cover picture (papalit sa video)'));
     wrap.append(h('div', { class: 'ed-note', text: 'Kapag may cover picture, ito ang lalabas sa main page imbes na video. Pindutin ang ✕ para ibalik ang video.' }));
-    wrap.append(h('div', { class: 'ed-group', text: 'Baby Gallery (swipe photos sa unang page)' }));
-    for (let i = 1; i <= 3; i++){ const r = photoRow('gallery' + i, 'Gallery photo ' + i); r.append(galleryHideBtn(i)); wrap.append(r); }
-    wrap.append(h('div', { class: 'ed-note', text: 'Tatlong photo ang swipe gallery. Pindutin ang 🙈 para itago ang isang photo. Ang background, kulay at text ng gallery ay nasa Design at Texts tabs (Baby Gallery).' }));
+    wrap.append(h('div', { class: 'ed-group', text: 'Baby Gallery (isang photo sa unang page)' }));
+    wrap.append(photoRow('gallery1', 'Gallery photo'));
+    wrap.append(h('div', { class: 'ed-note', text: 'Isang photo lang ang gallery. Pindutin ang Upload/Palitan para magpalit, o ✕ para ibalik ang original. Ang background, kulay at text ng gallery ay nasa Design at Texts tabs (Baby Gallery).' }));
+    wrap.append(h('div', { class: 'ed-group', text: 'Background — "You are Invited" screen (2nd page)' }), photoRow('invbg', 'Background image'));
+    wrap.append(h('div', { class: 'ed-note', text: 'Sakop ng background na ito ang buong second screen (likod ng invitation card at button). Pindutin ang Upload/Palitan para magpalit, o ✕ para tanggalin at ibalik ang original na background.' }));
     wrap.append(h('div', { class: 'ed-group', text: 'Baby photo (Countdown page)' }), photoRow('baby', 'Larawan ni Keziah'));
     if (document.querySelector('.loc-photo')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Location photos (nasa border ng card)' }), photoRow('loc_church', 'Ceremony — picture ng simbahan'), photoRow('loc_reception', 'Reception — picture ng venue'));
@@ -5009,14 +5003,6 @@ if (new URLSearchParams(location.search).has('edit')) {
     return wrap;
   }
 
-  /* --- gallery: hide / show each photo --- */
-  function galleryHideBtn(i){
-    const off = (data.hideGal || []).includes(i);
-    return h('button', { type: 'button', title: off ? 'Show this photo on the page' : 'Hide this photo on the page', text: off ? '👁' : '🙈', onclick: () => {
-      const s = new Set(data.hideGal || []); if (s.has(i)) s.delete(i); else s.add(i);
-      data.hideGal = [...s].sort(); applyStyle(); markDirty(); refresh(); } });
-  }
-
   /* --- pick on page: tap anything on the page to jump to its editor --- */
   const pickBtn = h('button', { type: 'button', title: 'Tap any text, photo or section on the page to edit it', text: '👆 Pick on page' });
   const minBtn = h('button', { type: 'button', title: 'Minimize to see the whole page', text: '▾' });
@@ -5121,7 +5107,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   window.__edGotoPhoto = async (n) => {
     if (!authUser){ if (!(await askLogin())) return; }
     setOpen(true); panel.classList.remove('min'); minBtn.textContent = '▾'; tab = 'photos'; refresh();
-    const row = [...body.querySelectorAll('.row')].find(r => { const nm = r.querySelector('.nm'); return nm && nm.textContent === 'Gallery photo ' + n; });
+    const row = [...body.querySelectorAll('.row')].find(r => { const nm = r.querySelector('.nm'); return nm && nm.textContent === 'Gallery photo'; });
     if (row){ row.scrollIntoView({ block: 'center' }); row.classList.add('ed-flash'); setTimeout(() => row.classList.remove('ed-flash'), 2200); }
   };
   window.addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
@@ -6271,6 +6257,15 @@ if (new URLSearchParams(location.search).has('admin')) {
   .envelope .envelope-letter{transform:translateY(-30dvh) scale(1.05)!important;animation:none!important}
 }
 </style>
+<style id="kz-env-hint-mobile">
+/* phones only: "Tap the envelope to open" a bit smaller and lower; desktop untouched */
+@media (max-width:600px){
+  .entry-gate .envelope-hint{font-size:.66rem!important;letter-spacing:.3em!important;bottom:calc(2.5% + env(safe-area-inset-bottom,0px));padding:0 8vw}
+}
+@media (max-width:360px){
+  .entry-gate .envelope-hint{font-size:.6rem!important;letter-spacing:.24em!important}
+}
+</style>
 <script type="module" id="pc-script">
 /* ===== Baby Photo Gallery: stacked photo-print carousel =====
    Works on the .gallery-item cards that the page script builds inside #galleryGrid, so
@@ -6743,6 +6738,11 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 .ics.is-native .ics-glow{inset:-10%}
 @media (prefers-reduced-motion:reduce){.kc-l .ch{animation:none}.kc-caret::after{animation:none}}
 </style>
+<style id="kz-ics-bg-css">
+/* custom 2nd-screen background (uploaded in Edit Mode > Photos). Card, button and animations are untouched. */
+.ics.has-bg .ics-bg{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.ics.has-bg .ics-bg::after{display:none}
+</style>
 <style id="kz-hide-invitecard">#inviteCardSec{display:none!important}</style>
 
 <style id="kz-wishes-css">
@@ -6871,7 +6871,9 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 .dc-sw[data-i="4"] .dc-dot{ background:var(--dc5); }
 .dc-sw:hover .dc-dot{ transform:translateY(-3px) scale(1.04); }
 .dc-name{ font-family:var(--serif); font-style:italic; font-size:clamp(.98rem,3.4vw,1.08rem); line-height:1.2; color:var(--ink); }
-.dc-sw::after{ content:attr(data-hex); font-size:.66rem; letter-spacing:.14em; color:var(--ink-soft); }
+/* swatches only: no HEX code and no visible color name (name stays in the page for screen readers) */
+.dc-sw::after{ content:none; display:none; }
+.dc-sw .dc-name{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; border:0; }
 
 /* outfits */
 .dc-grid{ display:grid; grid-template-columns:1fr; gap:22px; max-width:440px; margin:0 auto; }
@@ -6915,43 +6917,30 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 </style>
 <script id="kz-gal-js">
 (function(){
-  var sec=document.getElementById('kzGal'),tr=document.getElementById('kzgTrack'),dd=document.getElementById('kzgDots');
+  /* Single-photo gallery: one slide, always shown. No swipe, dots or autoplay. */
+  var sec=document.getElementById('kzGal'),tr=document.getElementById('kzgTrack');
   if(!sec||!tr)return;
   var IS_EDIT=new URLSearchParams(location.search).has('edit');
-  var all=[].slice.call(tr.children),slides=all.slice(),cur=0,timer=null,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  all.forEach(function(sl,i){ if(!IS_EDIT)return;
-    var b=document.createElement('button');b.type='button';b.className='kzg-edit';b.textContent='\uD83D\uDCF7 Edit photo '+(i+1);
-    b.onclick=function(e){e.stopPropagation();if(window.__edGotoPhoto)window.__edGotoPhoto(i+1)};
-    sl.querySelector('.kzg-card').appendChild(b)});
-  function vis(){return all.filter(function(s){return getComputedStyle(s).display!=='none'})}
-  function build(){
-    var v=vis(); if(v.length===slides.length&&v.every(function(s,k){return s===slides[k]})&&dd.children.length===v.length)return;
-    slides=v; dd.textContent='';
-    slides.forEach(function(_,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(i+1));b.onclick=function(){go(i,true)};dd.appendChild(b)});
-    mark(Math.min(cur,Math.max(slides.length-1,0)));
+  var slide=tr.querySelector('.kzg-slide');
+  if(!slide)return;
+  slide.classList.add('on');
+  if(IS_EDIT){
+    var b=document.createElement('button');b.type='button';b.className='kzg-edit';b.textContent='\uD83D\uDCF7 Edit photo';
+    b.onclick=function(e){e.stopPropagation();if(window.__edGotoPhoto)window.__edGotoPhoto(1)};
+    slide.querySelector('.kzg-card').appendChild(b);
   }
-  function mark(i){cur=i;all.forEach(function(s){s.classList.remove('on')});if(slides[i])slides[i].classList.add('on');
-    [].forEach.call(dd.children,function(b,k){b.classList.toggle('on',k===i)})}
-  function go(i,user){if(!slides.length)return;i=(i+slides.length)%slides.length;tr.scrollTo({left:slides[i].offsetLeft-tr.offsetLeft,behavior:RM?'auto':'smooth'});mark(i);if(user)stop()}
-  var st;tr.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var w=tr.clientWidth||1;var i=Math.round(tr.scrollLeft/w);if(i!==cur&&slides[i])mark(i)},60)},{passive:true});
-  ['touchstart','pointerdown','wheel','keydown'].forEach(function(e){tr.addEventListener(e,stop,{passive:true})});
-  tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
-  var down=false,sx=0,sl=0;
-  tr.addEventListener('mousedown',function(e){if(e.target.closest('.kzg-edit'))return;down=true;sx=e.pageX;sl=tr.scrollLeft;tr.style.scrollSnapType='none';tr.style.scrollBehavior='auto';tr.style.cursor='grabbing'});
-  window.addEventListener('mouseup',function(){if(!down)return;down=false;tr.style.cursor='';tr.style.scrollSnapType='';tr.style.scrollBehavior='';var w=tr.clientWidth||1;go(Math.round(tr.scrollLeft/w),true)});
-  window.addEventListener('mousemove',function(e){if(down)tr.scrollLeft=sl-(e.pageX-sx)});
-  function start(){if(RM||IS_EDIT||timer||slides.length<2)return;timer=setInterval(function(){go(cur+1)},4200)}
-  function stop(){clearInterval(timer);timer=null}
-  build();
-  if('IntersectionObserver' in window){new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){sec.classList.add('in');start()}else stop()})},{threshold:.35}).observe(sec)}else{sec.classList.add('in')}
-  /* follow photos uploaded in Edit Mode (slots 1-3 of the photo list) */
-  function sync(){for(var n=1;n<=3;n++){var src=document.querySelector('#galleryGrid .gallery-item:nth-child('+n+') img');var me=all[n-1]&&all[n-1].querySelector('img');
-    if(src&&me&&src.getAttribute('src')&&src.getAttribute('src')!==me.getAttribute('src')){me.setAttribute('src',src.getAttribute('src'));me.style.display='';var sv=me.nextElementSibling;if(sv&&sv.tagName==='svg')sv.style.display='none'}}build()}
-  var g=document.getElementById('galleryGrid');if(g&&window.MutationObserver){new MutationObserver(sync).observe(g,{subtree:true,attributes:true,attributeFilter:['src','style'],childList:true})}
-  /* hide/show from Edit Mode arrives as injected CSS */
-  var mo=window.MutationObserver&&new MutationObserver(function(){build()});
-  function watchLive(){var l=document.getElementById('p5-live');if(l&&mo){mo.observe(l,{childList:true,characterData:true,subtree:true});return true}return false}
-  if(!watchLive()){var t=0,iv=setInterval(function(){if(watchLive()||++t>20)clearInterval(iv)},500)}
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)sec.classList.add('in')})},{threshold:.35}).observe(sec)}else{sec.classList.add('in')}
+  /* follow the photo uploaded in Edit Mode (slot 1 of the photo list) */
+  function sync(){
+    var src=document.querySelector('#galleryGrid .gallery-item:nth-child(1) img');
+    var me=slide.querySelector('img');
+    if(src&&me&&src.getAttribute('src')&&src.getAttribute('src')!==me.getAttribute('src')){
+      me.setAttribute('src',src.getAttribute('src'));me.style.display='';
+      var sv=me.nextElementSibling;if(sv&&sv.tagName==='svg')sv.style.display='none';
+    }
+  }
+  var g=document.getElementById('galleryGrid');
+  if(g&&window.MutationObserver){new MutationObserver(sync).observe(g,{subtree:true,attributes:true,attributeFilter:['src','style'],childList:true})}
   setTimeout(sync,1500);setTimeout(sync,5000);
 })();
 </script>
