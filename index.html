@@ -2120,6 +2120,62 @@ html,body{background-image:none!important}
 .dot-nav button{position:relative}
 .dot-nav button::after{content:"";position:absolute;inset:-10px}
 </style>
+<style id="kz-gal-css">
+/* ===== Baby gallery: 3 swipe slides, blurry animated glow border ===== */
+#kzGal{position:relative;overflow:hidden;padding:clamp(56px,10vw,96px) 0 clamp(48px,8vw,80px);text-align:center;
+  background:radial-gradient(120% 70% at 50% 0%,#FFF6F0 0%,#FBF1EA 55%,#F8E8E0 100%)}
+#kzGal .kzg-title{font-family:var(--serif);font-weight:500;font-size:clamp(2rem,6vw,2.9rem);color:var(--ink);margin:6px 0 4px}
+#kzGal .kzg-sub{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.05rem;margin:0 0 22px}
+.kzg-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  overscroll-behavior-x:contain;padding:26px 0 34px;scroll-behavior:smooth}
+.kzg-track::-webkit-scrollbar{display:none}
+.kzg-slide{flex:0 0 100%;display:flex;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.kzg-card{position:relative;width:min(74vw,340px);aspect-ratio:4/5;transform:scale(.86);opacity:.55;filter:saturate(.8);
+  transition:transform .7s cubic-bezier(.22,.7,.2,1),opacity .7s ease,filter .7s ease}
+.kzg-slide.on .kzg-card{transform:scale(1);opacity:1;filter:none}
+/* spinning pastel glow, heavily blurred = the soft blurry border */
+.kzg-glow{position:absolute;inset:-22px;border-radius:44px;z-index:0;filter:blur(22px);opacity:.9;
+  background:conic-gradient(from 0deg,#F7CDD6,#F6E3B0,#CBBFE6,#BFE0F2,#F7CDD6);animation:kzgSpin 7s linear infinite}
+.kzg-slide.on .kzg-glow{animation:kzgSpin 7s linear infinite,kzgPulse 3.2s ease-in-out infinite}
+/* the photo itself, edges feathered into the glow */
+.kzg-photo{position:absolute;inset:0;z-index:1;border-radius:30px;overflow:hidden;background:linear-gradient(150deg,#FAF2E1,#EBD9B4);
+  display:flex;align-items:center;justify-content:center;
+  -webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 62%,rgba(0,0,0,.0) 100%),linear-gradient(#000,#000);
+  -webkit-mask-composite:source-over;
+  box-shadow:0 0 0 6px rgba(255,255,255,.55),0 0 34px 10px rgba(255,255,255,.55)}
+.kzg-photo{-webkit-mask-image:none;mask-image:none}
+.kzg-photo::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 22px 10px rgba(255,248,240,.85),inset 0 0 0 1px rgba(255,255,255,.7)}
+.kzg-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);animation:kzgKen 12s ease-in-out infinite alternate}
+.kzg-photo svg{width:34%;stroke:#B8914F;fill:none;stroke-width:1.2;opacity:.7}
+/* light sweep */
+.kzg-photo i{position:absolute;top:-10%;bottom:-10%;width:40%;left:-60%;z-index:2;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-14deg);animation:kzgShine 5s ease-in-out infinite}
+/* floating sparkles around the frame */
+.kzg-sp{position:absolute;z-index:3;width:14px;height:14px;pointer-events:none;color:#D9B26A;animation:kzgTwinkle 2.8s ease-in-out infinite}
+.kzg-sp svg{width:100%;height:100%;fill:currentColor}
+.kzg-sp.a{top:-8px;left:8%}.kzg-sp.b{top:14%;right:-12px;width:10px;height:10px;animation-delay:.9s;color:#EE9AB1}
+.kzg-sp.c{bottom:10%;left:-12px;width:11px;height:11px;animation-delay:1.6s;color:#BFA8E0}.kzg-sp.d{bottom:-8px;right:12%;animation-delay:.4s}
+.kzg-slidecap{position:absolute;left:0;right:0;bottom:12px;font-family:var(--serif);font-style:italic;font-size:1.1rem;letter-spacing:.08em;color:var(--ink);opacity:0;transition:opacity .6s ease .15s}
+.kzg-slide{position:relative;padding-bottom:50px}.kzg-slide.on .kzg-slidecap{opacity:.85}
+.kzg-edit{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;border:1px solid #B8914F;background:#FFF8E6;color:#7A5A22;font:700 .72rem var(--sans);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);white-space:nowrap}
+.kzg-dots{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.kzg-dots button{width:10px;height:10px;border-radius:99px;border:1px solid var(--gold);background:rgba(255,255,255,.7);padding:0;cursor:pointer;
+  transition:width .35s ease,background .35s ease;position:relative}
+.kzg-dots button::after{content:"";position:absolute;inset:-14px -6px}
+.kzg-dots button.on{width:28px;background:var(--gold)}
+.kzg-hint{margin-top:12px;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-text,#8f6c2e);font-family:var(--sans)}
+.kzg-hint b{display:inline-block;animation:kzgNudge 1.8s ease-in-out infinite}
+#kzGal .kzg-rise{opacity:0;transform:translateY(22px);transition:opacity 1s ease,transform 1s cubic-bezier(.22,.7,.2,1)}
+#kzGal.in .kzg-rise{opacity:1;transform:none}
+@keyframes kzgSpin{to{transform:rotate(360deg)}}
+@keyframes kzgPulse{0%,100%{opacity:.7;inset:-18px}50%{opacity:1;inset:-28px}}
+@keyframes kzgKen{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+@keyframes kzgShine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes kzgTwinkle{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+@keyframes kzgNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.kzg-glow,.kzg-photo img,.kzg-photo i,.kzg-sp,.kzg-hint b{animation:none!important}.kzg-track{scroll-behavior:auto}#kzGal .kzg-rise{opacity:1;transform:none;transition:none}}
+</style>
 </head>
 <body class="gate-locked">
 <!-- ===== Invitation card art: satin bow + blush florals (shared by the envelope letter and the landing card) ===== -->
@@ -2366,6 +2422,36 @@ html,body{background-image:none!important}
     <div class="video-caption"><span data-c="eventTitle">Keziah's Christening</span> &middot; <span data-c="dateText">December 20, 2026</span></div>
   </div>
   <div class="hero-scroll"><span>Scroll to open</span><div class="chevron"></div></div>
+</section>
+
+<!-- ========================= BABY GALLERY (3 swipe photos) ========================= -->
+<section id="kzGal" aria-label="Baby photo gallery">
+  <div class="container">
+    <div class="eyebrow-mark kzg-rise"><span>Little moments</span></div>
+    <h2 class="kzg-title kzg-rise">Baby Keziah</h2>
+    <p class="kzg-sub kzg-rise">Swipe to see our little angel</p>
+    <div class="kzg-rise">
+      <div class="kzg-track" id="kzgTrack" role="group" aria-roledescription="carousel" aria-label="Baby photos" tabindex="0">
+        <div class="kzg-slide"><div class="kzg-card">
+          <div class="kzg-glow"></div>
+          <div class="kzg-photo"><img src="photo1.jpg" alt="Baby Keziah photo 1" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
+          <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
+        </div><div class="kzg-slidecap">Our little blessing</div></div>
+        <div class="kzg-slide"><div class="kzg-card">
+          <div class="kzg-glow"></div>
+          <div class="kzg-photo"><img src="photo2.jpg" alt="Baby Keziah photo 2" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
+          <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
+        </div><div class="kzg-slidecap">Sweet smiles</div></div>
+        <div class="kzg-slide"><div class="kzg-card">
+          <div class="kzg-glow"></div>
+          <div class="kzg-photo"><img src="photo3.jpg" alt="Baby Keziah photo 3" loading="lazy" decoding="async" draggable="false" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg style="display:none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><i></i></div>
+          <span class="kzg-sp a"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp b"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp c"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span><span class="kzg-sp d"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg></span>
+        </div><div class="kzg-slidecap">Forever loved</div></div>
+      </div>
+      <div class="kzg-dots" id="kzgDots"></div>
+      <div class="kzg-hint"><span>Swipe</span> <b>&rarr;</b></div>
+    </div>
+  </div>
 </section>
 
 <!-- ========================= COUNTDOWN + BABY PICTURE ========================= -->
@@ -4059,7 +4145,7 @@ html,body{background-image:none!important}
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['countdown','Countdown','countdown'],['details','Event Details','details'],['dresscode','Dress Code Guide','dresscode'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
+const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['gallery3','Baby Gallery','kzGal'],['countdown','Countdown','countdown'],['details','Event Details','details'],['dresscode','Dress Code Guide','dresscode'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
@@ -4236,6 +4322,7 @@ function buildCss(){
   });
   const hg = (data.hideGal || []).filter(n => Number.isInteger(n) && n >= 1 && n <= 8);
   hg.forEach(n => r.push('#galleryGrid .gallery-item:nth-child(' + n + '){' + (IS_EDIT ? 'opacity:.3!important' : 'display:none!important') + '}'));
+  hg.filter(n => n <= 3).forEach(n => r.push('#kzgTrack .kzg-slide:nth-child(' + n + '){' + (IS_EDIT ? 'opacity:.3!important' : 'display:none!important') + '}'));
   Object.keys(s.es).forEach(k => {
     const x = s.es[k];
     rule('body#p5 [data-c="' + k + '"]', [x.c && 'color:' + x.c + '!important', x.b && 'font-weight:700!important', x.i && 'font-style:italic!important', x.z && 'zoom:' + (x.z / 100) + '!important']);
@@ -4934,7 +5021,7 @@ if (new URLSearchParams(location.search).has('edit')) {
     let go = null;
     const t = e.target.closest('[data-c],[data-ph]');
     if (t) go = ['text', t.dataset.c || t.dataset.ph];
-    else if (e.target.closest('#galleryGrid .gallery-item,.cd-photo-inner,.poster-frame')) go = ['photos'];
+    else if (e.target.closest('#galleryGrid .gallery-item,#kzGal .kzg-photo,.cd-photo-inner,.poster-frame')) go = ['photos'];
     else if (e.target.closest('#sponsorGrid')) go = ['sponsors'];
     else if (e.target.closest('#giftGrid')) go = ['gifts'];
     else if (e.target.closest('#dresscode .dc-photo,#dresscode .dc-sw')) go = ['dress'];
@@ -6819,5 +6906,47 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 #bgEditPanel .dc-ed-col input[type=color]{ width:44px; height:36px; padding:0; flex-shrink:0; }
 #bgEditPanel .dc-ed-col input[type=text]{ flex:1; min-width:0; font-family:monospace; text-transform:uppercase; }
 </style>
+<script id="kz-gal-js">
+(function(){
+  var sec=document.getElementById('kzGal'),tr=document.getElementById('kzgTrack'),dd=document.getElementById('kzgDots');
+  if(!sec||!tr)return;
+  var IS_EDIT=new URLSearchParams(location.search).has('edit');
+  var all=[].slice.call(tr.children),slides=all.slice(),cur=0,timer=null,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  all.forEach(function(sl,i){ if(!IS_EDIT)return;
+    var b=document.createElement('button');b.type='button';b.className='kzg-edit';b.textContent='\uD83D\uDCF7 Edit photo '+(i+1);
+    b.onclick=function(e){e.stopPropagation();if(window.__edGotoPhoto)window.__edGotoPhoto(i+1)};
+    sl.querySelector('.kzg-card').appendChild(b)});
+  function vis(){return all.filter(function(s){return getComputedStyle(s).display!=='none'})}
+  function build(){
+    var v=vis(); if(v.length===slides.length&&v.every(function(s,k){return s===slides[k]})&&dd.children.length===v.length)return;
+    slides=v; dd.textContent='';
+    slides.forEach(function(_,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(i+1));b.onclick=function(){go(i,true)};dd.appendChild(b)});
+    mark(Math.min(cur,Math.max(slides.length-1,0)));
+  }
+  function mark(i){cur=i;all.forEach(function(s){s.classList.remove('on')});if(slides[i])slides[i].classList.add('on');
+    [].forEach.call(dd.children,function(b,k){b.classList.toggle('on',k===i)})}
+  function go(i,user){if(!slides.length)return;i=(i+slides.length)%slides.length;tr.scrollTo({left:slides[i].offsetLeft-tr.offsetLeft,behavior:RM?'auto':'smooth'});mark(i);if(user)stop()}
+  var st;tr.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var w=tr.clientWidth||1;var i=Math.round(tr.scrollLeft/w);if(i!==cur&&slides[i])mark(i)},60)},{passive:true});
+  ['touchstart','pointerdown','wheel','keydown'].forEach(function(e){tr.addEventListener(e,stop,{passive:true})});
+  tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+  var down=false,sx=0,sl=0;
+  tr.addEventListener('mousedown',function(e){if(e.target.closest('.kzg-edit'))return;down=true;sx=e.pageX;sl=tr.scrollLeft;tr.style.scrollSnapType='none';tr.style.scrollBehavior='auto';tr.style.cursor='grabbing'});
+  window.addEventListener('mouseup',function(){if(!down)return;down=false;tr.style.cursor='';tr.style.scrollSnapType='';tr.style.scrollBehavior='';var w=tr.clientWidth||1;go(Math.round(tr.scrollLeft/w),true)});
+  window.addEventListener('mousemove',function(e){if(down)tr.scrollLeft=sl-(e.pageX-sx)});
+  function start(){if(RM||IS_EDIT||timer||slides.length<2)return;timer=setInterval(function(){go(cur+1)},4200)}
+  function stop(){clearInterval(timer);timer=null}
+  build();
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){sec.classList.add('in');start()}else stop()})},{threshold:.35}).observe(sec)}else{sec.classList.add('in')}
+  /* follow photos uploaded in Edit Mode (slots 1-3 of the photo list) */
+  function sync(){for(var n=1;n<=3;n++){var src=document.querySelector('#galleryGrid .gallery-item:nth-child('+n+') img');var me=all[n-1]&&all[n-1].querySelector('img');
+    if(src&&me&&src.getAttribute('src')&&src.getAttribute('src')!==me.getAttribute('src')){me.setAttribute('src',src.getAttribute('src'));me.style.display='';var sv=me.nextElementSibling;if(sv&&sv.tagName==='svg')sv.style.display='none'}}build()}
+  var g=document.getElementById('galleryGrid');if(g&&window.MutationObserver){new MutationObserver(sync).observe(g,{subtree:true,attributes:true,attributeFilter:['src','style'],childList:true})}
+  /* hide/show from Edit Mode arrives as injected CSS */
+  var mo=window.MutationObserver&&new MutationObserver(function(){build()});
+  function watchLive(){var l=document.getElementById('p5-live');if(l&&mo){mo.observe(l,{childList:true,characterData:true,subtree:true});return true}return false}
+  if(!watchLive()){var t=0,iv=setInterval(function(){if(watchLive()||++t>20)clearInterval(iv)},500)}
+  setTimeout(sync,1500);setTimeout(sync,5000);
+})();
+</script>
 </body>
 </html>
