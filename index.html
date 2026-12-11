@@ -1159,6 +1159,9 @@ section>.container::-webkit-scrollbar{display:none}
 .thankyou h2{font-size:clamp(2.6rem,10vw,3.6rem);margin-bottom:10px}.thankyou p{font-size:.84rem}.signature{font-size:1.5rem;margin-top:10px}
 .divider-flourish{margin-bottom:14px}
 /* ===== editable backgrounds (uploaded via ?edit panel) ===== */
+#locationCard[data-custom-bg]{background-color:var(--bgc)!important;background-image:var(--bg)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:cover!important}
+#locationCard[data-custom-bg="fit"]{background-size:auto 100%!important}
+
 [data-custom-bg]:not(.entry-gate){background-color:var(--bgc)!important;background-image:var(--bg)!important;background-repeat:no-repeat!important;background-attachment:scroll!important;background-position:center!important;background-size:cover!important}
 [data-custom-bg="fit"]:not(.entry-gate){background-size:auto 100%!important}
 .entry-gate[data-custom-bg]::before{background-image:var(--bg)!important;background-color:var(--bgc)!important;background-size:cover!important;background-position:center!important}
@@ -2601,7 +2604,7 @@ html,body{background-image:none!important}
       <span>Save the date</span>
     </div>
     <h2 class="section-title">Event Details</h2>
-    <div class="detail-card">
+    <div class="detail-card" id="locationCard">
       <div class="detail-row">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         <div><h4>Date</h4><p data-c="dateText">December 20, 2026</p></div>
@@ -4137,6 +4140,10 @@ html,body{background-image:none!important}
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['gallery3','Baby Gallery','kzGal'],['countdown','Countdown','countdown'],['details','Event Details','details'],['dresscode','Dress Code Guide','dresscode'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
+const EXTRA_BG = [['location','Location (Ceremony & Reception card)','locationCard']];   // not in SECTIONS, so Design/Texts tabs are untouched
+/* Firestore rules only allow these doc ids in siteBackgrounds; the Baby Gallery section id is 'gallery3' internally (Design settings use it), so map it */
+const bgDocId = id => id === 'gallery3' ? 'gallery' : id;
+const bgSecId = docId => docId === 'gallery' ? 'gallery3' : docId;
 const DEF_CD = '2026-12-20T13:00';
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
@@ -4345,7 +4352,7 @@ let db = null; try { db = getFirestore(getApp()); } catch(e){ console.warn(e); }
 
 /* ---------------------------- apply to the page ---------------------------- */
 function applyBg(id, d){
-  const sec = SECTIONS.find(x => x[0] === id); const el = sec && $(sec[2]); if (!el) return;
+  const sec = SECTIONS.concat(EXTRA_BG).find(x => x[0] === id); const el = sec && $(sec[2]); if (!el) return;
   if (!d || !safeImg(d.img)){ el.removeAttribute('data-custom-bg'); el.style.removeProperty('--bg'); el.style.removeProperty('--bgc'); return; }
   el.style.setProperty('--bg', 'url("' + d.img + '")'); el.style.setProperty('--bgc', /^rgb\(\d+,\d+,\d+\)$/.test(d.color || '') ? d.color : 'transparent');
   el.setAttribute('data-custom-bg', d.fit === 'fit' ? 'fit' : 'fill');
@@ -4453,7 +4460,7 @@ applyAll();
 /* everyone: load saved backgrounds + content in realtime */
 if (db){
   onSnapshot(collection(db, 'siteBackgrounds'), snap => {
-    snap.docChanges().forEach(c => { cache[c.doc.id] = c.doc.data(); applyBg(c.doc.id, c.doc.data()); });
+    snap.docChanges().forEach(c => { const sid = bgSecId(c.doc.id); cache[sid] = c.doc.data(); applyBg(sid, c.doc.data()); });
     if (window.__bgRefresh) window.__bgRefresh();
   }, err => console.warn('Backgrounds not loaded (check Firestore rules):', err.message));
 
@@ -4537,9 +4544,10 @@ if (new URLSearchParams(location.search).has('edit')) {
   const sizeFor = k => SIZE[k.startsWith('gallery') ? 'gallery' : k.startsWith('dress_') ? 'dress' : k.startsWith('gift_') ? 'gift' : k.startsWith('loc_') ? 'loc' : k] || [1200, 380000];
 
   async function saveImg(k, dataUrl){
+    const prev = imgs[k];
     imgs[k] = dataUrl; applyImage(k); refresh();
     try { await setDoc(doc(db, 'siteContent', 'img_' + k), { img: dataUrl || null, updatedAt: serverTimestamp() }); say('Saved ✓ — every guest can see it now.'); }
-    catch(e){ say('Could not save online [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. Only previewed on this device.'); console.warn(e); }
+    catch(e){ imgs[k] = prev; applyImage(k); refresh(); say('NOT saved [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. The previous picture was kept.'); console.warn(e); }
   }
   function photoRow(k, label){
     const on = safeImg(imgs[k]);
@@ -4618,8 +4626,7 @@ if (new URLSearchParams(location.search).has('edit')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Baby Gallery (isang photo sa unang page)' }));
     wrap.append(photoRow('gallery1', 'Gallery photo'));
     wrap.append(h('div', { class: 'ed-note', text: 'Isang photo lang ang gallery. Pindutin ang Upload/Palitan para magpalit, o ✕ para ibalik ang original. Ang background, kulay at text ng gallery ay nasa Design at Texts tabs (Baby Gallery).' }));
-    wrap.append(h('div', { class: 'ed-group', text: 'Background — "You are Invited" screen (2nd page)' }), photoRow('invbg', 'Background image'));
-    wrap.append(h('div', { class: 'ed-note', text: 'Sakop ng background na ito ang buong second screen (likod ng invitation card at button). Pindutin ang Upload/Palitan para magpalit, o ✕ para tanggalin at ibalik ang original na background.' }));
+    wrap.append(h('div', { class: 'ed-note', text: 'Ang background ng "You are Invited" screen (2nd page) ay nasa 🌄 Backgrounds tab na.' }));
     wrap.append(h('div', { class: 'ed-group', text: 'Baby photo (Countdown page)' }), photoRow('baby', 'Larawan ni Keziah'));
     if (document.querySelector('.loc-photo')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Location photos (nasa border ng card)' }), photoRow('loc_church', 'Ceremony — picture ng simbahan'), photoRow('loc_reception', 'Reception — picture ng venue'));
@@ -4794,13 +4801,14 @@ if (new URLSearchParams(location.search).has('edit')) {
 
   /* --- tab: Backgrounds --- */
   async function saveBg(id, d){
+    const prev = cache[id];
     cache[id] = d; applyBg(id, d); refresh();
-    try { await setDoc(doc(db, 'siteBackgrounds', id), { img: d.img || null, fit: d.fit || 'fill', color: d.color || null, updatedAt: serverTimestamp() }); say('Saved ✓ — every guest can see it now.'); }
-    catch(e){ say('Could not save online [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. Only previewed on this device.'); console.warn(e); }
+    try { await setDoc(doc(db, 'siteBackgrounds', bgDocId(id)), { img: d.img || null, fit: d.fit || 'fill', color: d.color || null, updatedAt: serverTimestamp() }); say('Saved ✓ — every guest can see it now.'); }
+    catch(e){ cache[id] = prev; applyBg(id, prev); refresh(); say('NOT saved [' + (e && (e.code || e.message) || 'unknown') + '] — ' + (authUser ? 'logged in as ' + authUser.email : 'NOT logged in') + '. The previous background was kept.'); console.warn(e); }
   }
   function renderBgTab(){
     const wrap = h('div', null, h('div', { class: 'ed-note', text: 'Background ng bawat section. Fill = pupunuin ang section; Fit height = buong taas ng image.' }));
-    SECTIONS.filter(x => x[0] !== 'invitecard' && x[0] !== 'dresscode').forEach(([id, label]) => {
+    SECTIONS.filter(x => x[0] !== 'invitecard' && x[0] !== 'dresscode').concat(EXTRA_BG).forEach(([id, label]) => {
       const d = cache[id], on = !!(d && d.img);
       const inp = h('input', { type: 'file', accept: 'image/*', hidden: '' });
       const up = h('button', { type: 'button', text: on ? 'Palitan' : 'Upload', onclick: () => inp.click() });
@@ -4815,6 +4823,9 @@ if (new URLSearchParams(location.search).has('edit')) {
       }
       wrap.append(row);
     });
+    /* "You are Invited" screen (2nd page): the one and only control; stored in siteContent/img_invbg (existing data kept) */
+    wrap.append(h('div', { class: 'ed-group', text: 'Invitation Card page' }), photoRow('invbg', 'You are Invited! screen'));
+    wrap.append(h('div', { class: 'ed-note', text: 'Background ng buong second screen (likod ng invitation card at Continue button). Upload/Palitan para magpalit, ✕ para ibalik ang original na pink.' }));
     return wrap;
   }
 
