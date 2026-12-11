@@ -2203,11 +2203,8 @@ html,body{background-image:none!important}
       </div>
     </button>
     <!-- text printed on the envelope -->
-    <div class="env-print">
-      <div class="entry-gate-eyebrow" data-c="gateEyebrow">You're Invited</div>
-      <h1 class="entry-gate-title" data-c="eventTitle">Keziah's Christening</h1>
-    </div>
-    <span class="envelope-hint">Tap the envelope</span>
+    <h1 class="entry-gate-title env-sr" data-c="eventTitle">Keziah's Christening</h1>
+    <span class="envelope-hint">Tap the envelope to open</span>
   </div>
   <i class="cg-flare" aria-hidden="true"></i><i class="cg-streak" aria-hidden="true"></i>
 </div>
@@ -4380,7 +4377,7 @@ if (new URLSearchParams(location.search).has('edit')) {
 
   /* --- tab: Details --- */
   const GROUPS = [
-    ['Cover / Gate', [['eventTitle','Pamagat ng event (gate at caption ng cover)'],['gateEyebrow','Maliit na text sa gate (You\'re Invited)']]],
+    ['Cover / Gate', [['eventTitle','Pamagat ng event (gate at caption ng cover)']]],
     ['Petsa at Countdown', [['cd','Petsa at oras ng ceremony (para sa countdown)','datetime'],['dateText','Petsa na ipapakita (auto-fill, pwedeng baguhin)'],['cdHeading','Pamagat sa countdown']]],
     ['Ceremony (simbahan)', [['churchName','Pangalan ng simbahan'],['ceremonyTime','Oras ng ceremony']]],
     ['Reception', [['receptionName','Pangalan ng venue'],['receptionTime','Oras ng reception']]],
@@ -5401,6 +5398,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   } else secs.forEach(s => vis.add(s));
 
   let tick = false, lastActive = '';
+  const typing = sec => { const a = doc.activeElement; return !!(a && sec.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
   const update = () => {
     tick = false;
     const vh = innerHeight, rows = [];
@@ -5409,7 +5407,9 @@ if (new URLSearchParams(location.search).has('edit')) {
     for (const [s, r, cr] of rows) {
       const off = r.top + r.height / 2 - vh / 2;
       if (s.__mk) for (const w of s.__mk) w.style.translate = '0 ' + clamp(off * w.__d, -110, 110).toFixed(1) + 'px';
-      if (cr && s.id !== 'hero') {
+      if (cr && s.id !== 'hero' && typing(s)) {                            // typing in a form: keep the card perfectly still
+        const c = s.__c; c.style.scale = ''; c.style.opacity = ''; c.style.translate = '';
+      } else if (cr && s.id !== 'hero') {
         const out = clamp(1 - cr.bottom / (vh * .5), 0, 1);               // content leaving through the top
         const inn = clamp((cr.top - vh * .5) / (vh * .5), 0, 1);          // content arriving from below
         const c = s.__c, k = Math.max(out, inn);
@@ -5423,6 +5423,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   };
   const req = () => { if (!tick) { tick = true; requestAnimationFrame(update); } };
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  addEventListener('focusin', req); addEventListener('focusout', () => setTimeout(req, 50));
   setTimeout(update, 80);
 
   /* ---------- 7 · 3D tilt on gift / sponsor cards (desktop pointer only) ---------- */
@@ -5684,7 +5685,7 @@ body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none 
     var g=new URLSearchParams(location.search).get('g');
     g = g && g.replace(/<[^>]*>/g,'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60);
     if(g){
-      var eb=$('.entry-gate-eyebrow'); if(eb) eb.parentNode.insertBefore(mk('div','p4-greet','Dear '+g+','), eb);
+      
       var nm=document.getElementById('spLookupIn')||document.getElementById('rsvpName'); if(nm && !nm.value) nm.value=g;
     }
   }catch(e){}
@@ -6045,6 +6046,9 @@ if (new URLSearchParams(location.search).has('admin')) {
 .env-seal b{position:relative;font:400 calc(var(--sz)*.5)/1 var(--script,'Pinyon Script',cursive);color:#F8CBD4;text-shadow:0 -1px 0 rgba(60,8,24,.8),0 1px 0 rgba(255,200,212,.3)}
 .env-seal .seal-ring{position:absolute;inset:-4%;border-radius:50%;border:1.5px solid rgba(240,170,185,.8);animation:cineSeal 2.8s ease-out infinite}
 .env-grain{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:.55;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.45%20%200%200%200%200%20.33%20%200%200%200%200%20.2%20%200%200%200%20.2%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E")}
+/* envelope: no printed text, just a clear "tap to open" prompt */
+.env-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;border:0}
+.entry-gate .envelope-hint{top:auto;bottom:auto;top:66%;font-size:.78rem!important;letter-spacing:.34em!important;font-weight:600!important;text-align:center;padding:0 6vw}
 .env-print{position:absolute;left:0;right:0;top:62%;z-index:6;pointer-events:none;padding:0 6vw}
 .env-print .entry-gate-eyebrow{margin-bottom:8px;color:#8A6A33}
 .env-print .entry-gate-title{font-size:clamp(2.6rem,12vmin,4.6rem);line-height:1.08;color:#5E4522;margin:0;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(120,90,40,.25)}
