@@ -2124,6 +2124,10 @@ html,body{background-image:none!important}
 /* ===== Baby gallery: 3 swipe slides, blurry animated glow border ===== */
 #kzGal{position:relative;overflow:hidden;padding:clamp(56px,10vw,96px) 0 clamp(48px,8vw,80px);text-align:center;
   background:radial-gradient(120% 70% at 50% 0%,#FFF6F0 0%,#FBF1EA 55%,#F8E8E0 100%)}
+/* the video poster is removed: the gallery is the first page after the envelope */
+#hero{display:none!important}
+#kzGal{min-height:100svh;display:flex;align-items:center;justify-content:center;padding-top:clamp(64px,12vw,96px)}
+#kzGal>.container{width:100%}
 #kzGal .kzg-title{font-family:var(--serif);font-weight:500;font-size:clamp(2rem,6vw,2.9rem);color:var(--ink);margin:6px 0 4px}
 #kzGal .kzg-sub{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.05rem;margin:0 0 22px}
 .kzg-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
@@ -2395,12 +2399,11 @@ html,body{background-image:none!important}
   <div class="poster-frame">
     <div class="video-wrap">
       <video
-        autoplay
         muted
         loop
         playsinline
         webkit-playsinline
-        preload="auto"
+        preload="none"
         poster="hero-poster.jpg"
         aria-label="Video invitation for Keziah's Christening, December 20 2026, 1:00 PM, Las Piñas City">
         <source src="hero-video.mp4" type="video/mp4">
