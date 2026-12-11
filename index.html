@@ -4430,6 +4430,7 @@ function applyImage(k){
   } else if (/^gallery[1-8]$/.test(k)){
     const n = +k.slice(7);
     setPhoto(document.querySelector('#galleryGrid .gallery-item:nth-child(' + n + ') img'), src, 'photo' + n + '.jpg');
+    if (n <= 3) setPhoto(document.querySelector('#kzgTrack .kzg-slide:nth-child(' + n + ') .kzg-photo img'), src, 'photo' + n + '.jpg');
   } else if (k === 'loc_church' || k === 'loc_reception'){
     const box = document.querySelector('.loc-photo[data-loc="' + k.slice(4) + '"]');
     if (box){ const im = box.querySelector('img'); if (src){ im.src = src; box.hidden = false; } else { im.removeAttribute('src'); box.hidden = true; }
@@ -4622,6 +4623,9 @@ if (new URLSearchParams(location.search).has('edit')) {
     const wrap = h('div');
     wrap.append(h('div', { class: 'ed-group', text: 'Main page / Cover' }), photoRow('hero', 'Cover picture (papalit sa video)'));
     wrap.append(h('div', { class: 'ed-note', text: 'Kapag may cover picture, ito ang lalabas sa main page imbes na video. Pindutin ang ✕ para ibalik ang video.' }));
+    wrap.append(h('div', { class: 'ed-group', text: 'Baby Gallery (swipe photos sa unang page)' }));
+    for (let i = 1; i <= 3; i++){ const r = photoRow('gallery' + i, 'Gallery photo ' + i); r.append(galleryHideBtn(i)); wrap.append(r); }
+    wrap.append(h('div', { class: 'ed-note', text: 'Tatlong photo ang swipe gallery. Pindutin ang 🙈 para itago ang isang photo. Ang background, kulay at text ng gallery ay nasa Design at Texts tabs (Baby Gallery).' }));
     wrap.append(h('div', { class: 'ed-group', text: 'Baby photo (Countdown page)' }), photoRow('baby', 'Larawan ni Keziah'));
     if (document.querySelector('.loc-photo')) {
     wrap.append(h('div', { class: 'ed-group', text: 'Location photos (nasa border ng card)' }), photoRow('loc_church', 'Ceremony — picture ng simbahan'), photoRow('loc_reception', 'Reception — picture ng venue'));
