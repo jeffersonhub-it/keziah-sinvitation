@@ -2570,7 +2570,7 @@ html,body{background-image:none!important}
 <!-- ========================= DRESS CODE GUIDE =========================
      Added section. Everything in here is editable in Edit Mode (?edit):
        • texts ............ ✏️ Texts tab  (group "Dress Code Guide")  or 👗 Dress Code tab
-       • palette colors ... 👗 Dress Code tab  (stored in the existing siteContent/main -> data.t as dc_c1…dc_c5)
+       • palette colors ... 👗 Dress Code tab  (stored in the existing siteContent/main -> data.t as dc_c1…dc_c3)
        • outfit pictures .. 👗 Dress Code tab  (stored like every other photo: siteContent/img_dress_<name>)
        • show/hide, background color, spacing ... 🎨 Design tab -> "Dress Code Guide"
      Styles: <style id="dc-style"> near the end of <body>. -->
@@ -2593,8 +2593,6 @@ html,body{background-image:none!important}
         <li class="dc-sw" data-i="0" data-hex="#F7CDD6" style="--i:0"><span class="dc-dot"></span><span class="dc-name">Blush Pink</span></li>
         <li class="dc-sw" data-i="1" data-hex="#E1D3F3" style="--i:1"><span class="dc-dot"></span><span class="dc-name">Soft Lavender</span></li>
         <li class="dc-sw" data-i="2" data-hex="#FCE7A6" style="--i:2"><span class="dc-dot"></span><span class="dc-name">Butter Yellow</span></li>
-        <li class="dc-sw" data-i="3" data-hex="#CBE9F0" style="--i:3"><span class="dc-dot"></span><span class="dc-name">Baby Blue</span></li>
-        <li class="dc-sw" data-i="4" data-hex="#B7C79B" style="--i:4"><span class="dc-dot"></span><span class="dc-name">Sage Green</span></li>
       </ul>
     </div>
 
@@ -4352,8 +4350,8 @@ function applyImage(k){
     if (i >= 0 && window.__setGiftLogo) window.__setGiftLogo(i, src);
   }
 }
-/* ---- Dress Code Guide: palette colors live in data.t (dc_c1…dc_c5), validated as #rrggbb ---- */
-const DC_DEF = ['#F7CDD6', '#E1D3F3', '#FCE7A6', '#CBE9F0', '#B7C79B'];
+/* ---- Dress Code Guide: palette colors live in data.t (dc_c1…dc_c3), validated as #rrggbb ---- */
+const DC_DEF = ['#F7CDD6', '#E1D3F3', '#FCE7A6'];
 const dcColor = i => { const v = (data.t || {})['dc_c' + (i + 1)]; return (typeof v === 'string' && HEX.test(v)) ? v.toLowerCase() : DC_DEF[i].toLowerCase(); };
 function applyDress(){
   const sec = $('dresscode'); if (!sec) return;
@@ -5722,7 +5720,7 @@ if (new URLSearchParams(location.search).has('edit')) {
   var attire=document.querySelector('#details .detail-row:last-child > div');
   if(attire && !attire.querySelector('.p3-swatches')){
     var sw=document.createElement('div'); sw.className='p3-swatches'; sw.setAttribute('aria-hidden','true');
-    ['--blush','--lavender','--butter','--sky','--ivory'].forEach(function(v){ var i=document.createElement('i'); i.style.background='var('+v+')'; sw.appendChild(i); });
+    ['--blush','--lavender','--butter'].forEach(function(v){ var i=document.createElement('i'); i.style.background='var('+v+')'; sw.appendChild(i); });
     attire.appendChild(sw);
   }
 })();
