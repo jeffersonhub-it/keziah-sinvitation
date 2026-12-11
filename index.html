@@ -2122,6 +2122,42 @@ html,body{background-image:none!important}
 </style>
 </head>
 <body class="gate-locked">
+<!-- ===== Invitation card art: satin bow + blush florals (shared by the envelope letter and the landing card) ===== -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="kcSat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCCFDB"/><stop offset=".55" stop-color="#EE9AB1"/><stop offset="1" stop-color="#F8B8C9"/></linearGradient>
+  <linearGradient id="kcSatD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EB8FA9"/><stop offset="1" stop-color="#D76B8B"/></linearGradient>
+  <radialGradient id="kcKnot" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFDCE5"/><stop offset=".6" stop-color="#EE9AB1"/><stop offset="1" stop-color="#D86F8E"/></radialGradient>
+  <linearGradient id="kcPet" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E7A0B2"/><stop offset=".6" stop-color="#F6CBD5"/><stop offset="1" stop-color="#FFF1F4"/></linearGradient>
+  <linearGradient id="kcLeaf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#9DAE8C"/><stop offset="1" stop-color="#C9D5B8"/></linearGradient>
+
+  <symbol id="kcBow" viewBox="0 0 200 125">
+    <g id="kcTail"><path d="M97 70 C88 90 80 104 66 120 L78 116 L84 124 C96 106 104 90 108 74 Z" fill="url(#kcSatD)" stroke="#D0658A" stroke-opacity=".45" stroke-width=".8" stroke-linejoin="round"/><path d="M96 74 C90 92 82 106 74 116" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/></g>
+    <use href="#kcTail" transform="translate(200 0) scale(-1 1)"/>
+    <g id="kcLoop"><path d="M98 62 C84 26 34 6 14 30 C-2 52 26 100 98 70 Z" fill="url(#kcSat)" stroke="#D86F8E" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round"/><path d="M96 62 C80 38 40 24 26 38 C16 52 40 80 96 66" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/><path d="M94 67 C70 63 42 57 28 47" fill="none" stroke="#D0658A" stroke-opacity=".32" stroke-width="1.2" stroke-linecap="round"/></g>
+    <use href="#kcLoop" transform="translate(200 0) scale(-1 1)"/>
+    <ellipse cx="100" cy="64" rx="14" ry="13" fill="url(#kcKnot)" stroke="#D0658A" stroke-opacity=".5" stroke-width=".8"/>
+    <path d="M92 58 C97 53 104 53 108 58" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="kcFlora" viewBox="0 0 160 160">
+    <g id="kcLf"><path d="M0 0 C7 -9 7 -24 0 -36 C-7 -24 -7 -9 0 0Z" fill="url(#kcLeaf)" stroke="#8FA17E" stroke-opacity=".5" stroke-width=".5"/><path d="M0 -2 L0 -32" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/></g>
+    <g id="kcBl"><g fill="url(#kcPet)" stroke="#D98FA3" stroke-opacity=".45" stroke-width=".6"><path id="kcP" d="M0 0 C-9 -7 -12 -24 0 -29 C12 -24 9 -7 0 0Z"/><use href="#kcP" transform="rotate(72)"/><use href="#kcP" transform="rotate(144)"/><use href="#kcP" transform="rotate(216)"/><use href="#kcP" transform="rotate(288)"/></g><circle r="3.6" fill="#E9C77A"/><circle r="1.4" cx="-.8" cy="-.8" fill="#FFF3C9"/></g>
+    <path d="M0 16 C22 28 38 38 52 46 M52 46 C72 50 90 44 100 34 M52 46 C46 68 42 84 36 98" fill="none" stroke="#9DAE8C" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round"/>
+    <use href="#kcLf" transform="translate(52 46) rotate(112) scale(1.25)"/>
+    <use href="#kcLf" transform="translate(52 46) rotate(152)"/>
+    <use href="#kcLf" transform="translate(100 34) rotate(72)"/>
+    <use href="#kcLf" transform="translate(36 98) rotate(168)"/>
+    <use href="#kcLf" transform="translate(36 98) rotate(126) scale(.8)"/>
+    <use href="#kcBl" transform="translate(52 46) scale(1.1) rotate(14)"/>
+    <use href="#kcBl" transform="translate(100 34) scale(.75) rotate(-20)"/>
+    <use href="#kcBl" transform="translate(36 98) scale(.7) rotate(30)"/>
+    <circle cx="76" cy="76" r="4" fill="#F2B5C3" stroke="#D98FA3" stroke-opacity=".4" stroke-width=".5"/>
+    <circle cx="128" cy="58" r="3" fill="#F2B5C3" stroke="#D98FA3" stroke-opacity=".4" stroke-width=".5"/>
+    <circle cx="62" cy="124" r="3" fill="#F2B5C3" stroke="#D98FA3" stroke-opacity=".4" stroke-width=".5"/>
+    <g fill="#fff" stroke="#E6B5C1" stroke-width=".5"><circle cx="82" cy="18" r="2.4"/><circle cx="92" cy="12" r="1.8"/><circle cx="20" cy="70" r="2.2"/><circle cx="14" cy="82" r="1.7"/><circle cx="112" cy="84" r="2"/><circle cx="90" cy="104" r="1.8"/></g>
+  </symbol>
+</defs></svg>
+
 
 <!-- ========== Soft lullaby background music (starts once "Open Invitation" is tapped) ==========
      Add your own gentle lullaby file named "lullaby-music.mp3" next to this page — a soft,
@@ -2149,13 +2185,16 @@ html,body{background-image:none!important}
       <div class="envelope">
         <div class="env-back"></div>
         <!-- the invitation card, tucked inside until the flap opens -->
-        <div class="envelope-letter" aria-hidden="true">
-          <div class="el-in">
-            <small>YOU'RE INVITED</small>
-            <b>Keziah</b>
-            <em>CHRISTENING</em>
-            <i class="el-orn"></i>
-          </div>
+        <div class="envelope-letter kc-letter" aria-hidden="true">
+<div class="kc">
+  <div class="kc-paper">
+    <i class="kc-tex"></i><i class="kc-frame"></i><i class="kc-frame2"></i>
+    <svg class="kc-fl kc-fl-a" viewBox="0 0 160 160" aria-hidden="true"><use href="#kcFlora" width="160" height="160"/></svg>
+    <svg class="kc-fl kc-fl-b" viewBox="0 0 160 160" aria-hidden="true"><use href="#kcFlora" width="160" height="160"/></svg>
+  </div>
+  <svg class="kc-bow" viewBox="0 0 200 125" aria-hidden="true"><use href="#kcBow" width="200" height="125"/></svg>
+  
+</div>
         </div>
         <!-- front of the pocket: two side folds + bottom fold -->
         <svg class="env-front" viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2768,7 +2807,24 @@ html,body{background-image:none!important}
   <svg class="ics-flower f2" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><g transform="translate(100 100)"><g id="icsP2"><ellipse cx="0" cy="-46" rx="22" ry="40" fill="rgba(248,205,208,.55)"/></g><use href="#icsP2" transform="rotate(72)"/><use href="#icsP2" transform="rotate(144)"/><use href="#icsP2" transform="rotate(216)"/><use href="#icsP2" transform="rotate(288)"/><circle r="12" fill="rgba(226,172,150,.8)"/></g><path d="M100 150 C96 175 80 190 56 198" stroke-linecap="round"/></svg>
   <div class="ics-petals" aria-hidden="true"><i style="--l:6%;--s:12px;--d:13s;--w:-2s"></i><i style="--l:17%;--s:9px;--d:16s;--w:-8s"></i><i style="--l:29%;--s:14px;--d:12s;--w:-5s"></i><i style="--l:41%;--s:10px;--d:18s;--w:-11s"></i><i style="--l:54%;--s:13px;--d:14s;--w:-1s"></i><i style="--l:66%;--s:9px;--d:17s;--w:-9s"></i><i style="--l:77%;--s:15px;--d:12s;--w:-4s"></i><i style="--l:88%;--s:11px;--d:15s;--w:-7s"></i><i style="--l:95%;--s:9px;--d:19s;--w:-12s"></i><i style="--l:48%;--s:8px;--d:20s;--w:-14s"></i></div>
   <div class="ics-inner">
-    <div class="ics-card" id="icsCard"><span class="ics-glow" aria-hidden="true"></span><div class="ics-float" id="icsFloat"><img class="ics-img" id="icsImg" alt="Christening invitation card" decoding="async"></div></div>
+    <div class="ics-card" id="icsCard"><span class="ics-glow" aria-hidden="true"></span><div class="ics-float" id="icsFloat"><img class="ics-img" id="icsImg" alt="Christening invitation card" decoding="async">
+<div class="kc" id="kcCard">
+  <div class="kc-paper">
+    <i class="kc-tex"></i><i class="kc-frame"></i><i class="kc-frame2"></i>
+    <svg class="kc-fl kc-fl-a" viewBox="0 0 160 160" aria-hidden="true"><use href="#kcFlora" width="160" height="160"/></svg>
+    <svg class="kc-fl kc-fl-b" viewBox="0 0 160 160" aria-hidden="true"><use href="#kcFlora" width="160" height="160"/></svg>
+    <div class="kc-text" aria-hidden="true">
+      <div class="kc-l l1" data-t="You are">You are</div>
+      <div class="kc-l l2" data-t="Invited!">Invited!</div>
+      <i class="kc-orn"></i>
+      <div class="kc-l l3" data-t="Keziah Eloise">Keziah Eloise</div>
+      <div class="kc-l l4" data-t="Christening">Christening</div>
+    </div>
+  </div>
+  <svg class="kc-bow" viewBox="0 0 200 125" aria-hidden="true"><use href="#kcBow" width="200" height="125"/></svg>
+  <p class="kc-sr">You are invited! Keziah Eloise Christening.</p>
+</div>
+    </div></div>
     <div class="ics-floor" id="icsFloor" aria-hidden="true"></div>
     <button type="button" class="ics-continue" id="icsContinue">Continue to Invitation</button>
   </div>
@@ -2807,37 +2863,95 @@ html,body{background-image:none!important}
       return (s && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s)) ? s : null;
     };
     let stageShown = false, leaving = false;
+    /* ---- typewriter for the built-in invitation card ---- */
+    let skipType = false, typing = false;
+    const sleep = ms => skipType ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+    function prepType(root){
+      root.querySelectorAll('.kc-l').forEach(l => {
+        const t = l.dataset.t || l.textContent;
+        l.dataset.t = t; l.textContent = '';
+        const on = document.createElement('span'), caret = document.createElement('i'), off = document.createElement('span');
+        on.className = 'on'; caret.className = 'kc-caret'; off.className = 'off'; off.textContent = t;   // .off keeps the layout steady
+        l.append(on, caret, off);
+      });
+    }
+    async function typeCard(root){
+      const lines = Array.from(root.querySelectorAll('.kc-l'));
+      for (let i = 0; i < lines.length && !skipType; i++){
+        const l = lines[i], on = l.querySelector('.on'), off = l.querySelector('.off'), t = l.dataset.t || '';
+        l.classList.add('is-typing');
+        for (let c = 0; c < t.length && !skipType; c++){
+          const s = document.createElement('span'); s.className = 'ch'; s.textContent = t[c]; on.appendChild(s);
+          off.textContent = t.slice(c + 1);
+          await sleep(t[c] === ' ' ? 130 : 70 + Math.random() * 38);
+        }
+        if (i < lines.length - 1){ l.classList.remove('is-typing'); await sleep(i === 1 ? 720 : 480); }
+      }
+      if (!skipType) await sleep(800);                                  // let the last caret blink once more
+      lines.forEach(l => {                                               // everything visible (also covers tap-to-skip)
+        l.querySelector('.on').textContent = l.dataset.t || ''; l.querySelector('.off').textContent = ''; l.classList.remove('is-typing');
+      });
+    }
+
     async function showStage(src){
       if (stageShown) return; stageShown = true;
       const card = document.getElementById('icsCard'), fl = document.getElementById('icsFloat'),
             floor = document.getElementById('icsFloor'), img = document.getElementById('icsImg'),
             btn = document.getElementById('icsContinue');
-      img.src = src;
-      try { await img.decode(); } catch(e){}
+      const native = !src;                                               // no uploaded picture -> the built-in arched card
+      stage.classList.toggle('is-native', native);
+      if (native) prepType(stage);
+      else { img.src = src; try { await img.decode(); } catch(e){} }
       stage.hidden = false; document.body.classList.add('ics-on');
       void stage.offsetWidth; stage.classList.add('is-on');            // backdrop fades in over the open envelope
       const letter = gate.querySelector('.envelope-letter');
       const to = card.getBoundingClientRect(), from = letter ? letter.getBoundingClientRect() : null;
-      let dur = 0;
+      let dur = 0, landing = null;
       if (!prefersReducedMotion && card.animate){
         let dx = 0, dy = 0, k = .4;
         if (from && from.width > 0 && to.width > 0){
           dx = (from.left + from.width / 2) - (to.left + to.width / 2);
           dy = (from.top + from.height / 2) - (to.top + to.height / 2);
-          k = Math.min(.8, Math.max(.2, from.width / to.width));
+          k = Math.min(.95, Math.max(.2, from.width / to.width));
         }
-        dur = 2000;
+        dur = native ? 2200 : 2000;
         card.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1 }], { duration: dur, easing: 'ease-out', fill: 'backwards' });
-        card.animate([
-          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ') rotate(-2deg)' },
-          { transform: 'translate(0,0) scale(1.035) rotate(0deg)', offset: .84 },
-          { transform: 'translate(0,0) scale(1) rotate(0deg)' }
-        ], { duration: dur, easing: 'cubic-bezier(.22,.68,.36,1)', fill: 'backwards' });
+        if (native){
+          // slides up out of the envelope, drifts a touch past its mark, then eases down and settles
+          landing = card.animate([
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ') rotate(-1.4deg)', easing: 'cubic-bezier(.22,.62,.3,1)' },
+            { transform: 'translate(0,-14px) scale(1.022) rotate(.5deg)', offset: .76, easing: 'cubic-bezier(.45,0,.3,1)' },
+            { transform: 'translate(0,0) scale(1) rotate(0deg)' }
+          ], { duration: dur, fill: 'backwards' });
+          if (floor.animate) floor.animate([{ transform: 'scaleX(.55)', opacity: .25 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: dur, easing: 'cubic-bezier(.22,.62,.3,1)', fill: 'backwards' });
+        } else {
+          landing = card.animate([
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ') rotate(-2deg)' },
+            { transform: 'translate(0,0) scale(1.035) rotate(0deg)', offset: .84 },
+            { transform: 'translate(0,0) scale(1) rotate(0deg)' }
+          ], { duration: dur, easing: 'cubic-bezier(.22,.68,.36,1)', fill: 'backwards' });
+        }
       }
       // once the stage is opaque, the gate underneath is no longer needed (the page stays scroll-locked)
       setTimeout(() => { gate.classList.add('is-hidden'); gate.style.display = 'none'; }, prefersReducedMotion ? 400 : 1100);
-      setTimeout(() => { fl.classList.add('is-float'); floor.classList.add('is-float'); }, dur);
-      setTimeout(() => { btn.classList.add('is-ready'); try { btn.focus({ preventScroll: true }); } catch(e){} }, prefersReducedMotion ? 400 : dur - 100);
+      const ready = () => { btn.classList.add('is-ready'); try { btn.focus({ preventScroll: true }); } catch(e){} };
+      if (!native){
+        setTimeout(() => { fl.classList.add('is-float'); floor.classList.add('is-float'); }, dur);
+        setTimeout(ready, prefersReducedMotion ? 400 : dur - 100);
+      } else {
+        // the typewriter starts only once the card has fully landed
+        let began = false;
+        const begin = async () => {
+          if (began) return; began = true;
+          if (prefersReducedMotion) skipType = true; else await new Promise(r => setTimeout(r, 450));   // a short breath after landing
+          typing = true; await typeCard(stage); typing = false;
+          fl.classList.add('is-float'); floor.classList.add('is-float');                                 // gentle float only once it has been read
+          setTimeout(ready, prefersReducedMotion ? 200 : 400);
+        };
+        if (landing && landing.finished) landing.finished.then(begin, () => {});
+        setTimeout(begin, prefersReducedMotion ? 300 : dur + 800);                                       // safety net
+        stage.addEventListener('click', e => { if (typing && !e.target.closest('.ics-continue')) skipType = true; });   // tap to skip
+      }
       btn.addEventListener('click', () => {
         if (leaving) return; leaving = true; btn.disabled = true;
         document.body.classList.remove('gate-locked');
@@ -2874,12 +2988,7 @@ html,body{background-image:none!important}
         // Second page: if an invitation card was uploaded in Edit Mode, show it now.
         // No card (or it hasn't loaded) -> the original envelope-to-website hand-off.
         // If Firestore hasn't answered yet (slow connection) wait a moment so the card isn't skipped.
-        const decide = (waited) => {
-          const src = cardSrc();
-          if (src && stage) return showStage(src);
-          if (!window.__kzContentReady && waited < 3000) return setTimeout(() => decide(waited + 150), 150);
-          enterSite();
-        };
+        const decide = () => { if (stage) return showStage(null); enterSite(); };
         decide(0);
       }, revealDelay);
     }, { once: true });
@@ -6490,6 +6599,58 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 })();
 </script>
 
+
+<style id="kc-css">
+/* ===== Invitation card: arched ivory/blush paper, satin bow, corner florals, typewriter text =====
+   Everything is sized from --kc-w (the card width), so the envelope letter and the landing card match. */
+.kc{position:relative;flex:none;width:var(--kc-w);height:calc(var(--kc-w)*1.4);font-size:var(--kc-w);line-height:1;-webkit-font-smoothing:antialiased}
+.kc *{box-sizing:border-box}
+.kc-paper{position:absolute;inset:0;overflow:hidden;border-radius:.5em .5em .05em .05em;
+  background:radial-gradient(120% 70% at 30% 6%,#fff 0,rgba(255,255,255,0) 60%),linear-gradient(168deg,#FFFDFA 0%,#FDF3EC 42%,#F9E6E2 100%);
+  box-shadow:0 .01em 0 rgba(255,255,255,.95) inset,0 .05em .1em -.02em rgba(120,70,70,.30),0 .13em .22em -.09em rgba(140,80,90,.32)}
+.kc-tex{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.55%20%200%200%200%200%20.38%20%200%200%200%200%20.36%20%20.7%200%200%200%20-.22'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23n%29'/%3E%3C/svg%3E") 0 0/.48em .48em;opacity:.55;pointer-events:none}
+.kc-frame{position:absolute;inset:.032em;border:1px solid rgba(198,140,150,.55);border-radius:.468em .468em .02em .02em;pointer-events:none}
+.kc-frame2{position:absolute;inset:.047em;border:1px solid rgba(214,178,120,.45);border-radius:.453em .453em .01em .01em;pointer-events:none}
+.kc-fl{position:absolute;width:.4em;height:.4em;pointer-events:none;overflow:visible}
+.kc-fl-a{left:-.03em;top:.085em}
+.kc-fl-b{right:-.035em;bottom:-.035em;transform:rotate(180deg)}
+.kc-bow{position:absolute;left:50%;top:0;width:.36em;height:.225em;transform:translate(-50%,-42%);overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 .012em .02em rgba(150,60,90,.35))}
+.kc-text{position:absolute;left:.06em;right:.06em;top:.27em;bottom:.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.kc-l{font-family:var(--script,'Pinyon Script',cursive);font-weight:400;color:#B8788A;white-space:pre;
+  text-shadow:0 .05em 0 rgba(255,255,255,.9),0 .07em .18em rgba(184,120,138,.3)}
+.kc-l.l1{font-size:.115em;line-height:1.25;letter-spacing:.02em}
+.kc-l.l2{font-size:.2em;line-height:1.05}
+.kc-l.l3{font-size:.15em;line-height:1.2}
+.kc-l.l4{font-size:.168em;line-height:1.05}
+.kc-l .off{color:transparent;text-shadow:none}
+.kc-l .ch{animation:kcCh .38s ease-out both}
+@keyframes kcCh{from{opacity:0}to{opacity:1}}
+.kc-caret{display:none;position:relative;width:0;height:1em}
+.kc-l.is-typing .kc-caret{display:inline-block}
+.kc-caret::after{content:"";position:absolute;left:.04em;top:.12em;height:.78em;width:.035em;min-width:1.5px;border-radius:1px;background:#C98B9A;animation:kcBlink .8s steps(1) infinite}
+@keyframes kcBlink{50%{opacity:0}}
+.kc-orn{display:block;position:relative;width:.3em;height:.03em;margin:.03em 0 .035em;background:linear-gradient(90deg,transparent,#D9A8B2 40%,#D9A8B2 60%,transparent) center/100% 1px no-repeat}
+.kc-orn::after{content:"";position:absolute;left:50%;top:50%;width:.014em;height:.014em;min-width:4px;min-height:4px;background:#D9A8B2;transform:translate(-50%,-50%) rotate(45deg)}
+.kc-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the card inside the envelope: same artwork, no text, replaces the old rectangular letter (and the hero-photo letter) */
+.envelope-letter.kc-letter,.envelope-letter.kz-poster.kc-letter{--kc-w:min(78vw,380px);width:var(--kc-w)!important;height:calc(var(--kc-w)*1.4)!important;aspect-ratio:auto!important;
+  background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+.envelope-letter.kc-letter::before,.envelope-letter.kc-letter::after{display:none!important}
+.envelope-letter.kc-letter>img{display:none!important}
+
+/* the landing stage */
+.ics .kc{--kc-w:min(86vw,380px)}
+@supports (height:100dvh){.ics .kc{--kc-w:min(86vw,380px,calc((100dvh - 190px)/1.4))}}
+@media (orientation:landscape) and (max-height:520px){.ics .kc{--kc-w:min(46vw,calc((100vh - 44px)/1.4))}}
+@supports (height:100dvh){@media (orientation:landscape) and (max-height:520px){.ics .kc{--kc-w:min(46vw,calc((100dvh - 44px)/1.4))}}}
+.ics.is-native .ics-float{padding:0;background:none;border:0;border-radius:0;box-shadow:none;line-height:normal}
+.ics.is-native .ics-img{display:none}
+.ics:not(.is-native) .kc{display:none}
+.ics.is-native .ics-glow{inset:-10%}
+@media (prefers-reduced-motion:reduce){.kc-l .ch{animation:none}.kc-caret::after{animation:none}}
+</style>
 <style id="kz-hide-invitecard">#inviteCardSec{display:none!important}</style>
 
 <style id="kz-wishes-css">
