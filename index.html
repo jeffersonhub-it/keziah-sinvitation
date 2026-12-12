@@ -3664,6 +3664,55 @@ html,body{background-image:none!important}
       catch (_) { return timeAgo(ms); }
     }
 
+    /* ---- Stacked wishes: show 3 cards, pile the rest underneath with a counter, scroll to read more ---- */
+    const GB_VISIBLE = 3;
+    const gbMore = document.createElement('div');
+    gbMore.className = 'gb-more'; gbMore.hidden = true;
+    gbMore.innerHTML = '<span class="gb-ghost g1"></span><span class="gb-ghost g2"></span>'
+      + '<button type="button" class="gb-pill" aria-label="Scroll to read more wishes"><span class="gb-pill-t"></span><span class="arr" aria-hidden="true">\u2193</span></button>';
+    guestbookList.insertAdjacentElement('afterend', gbMore);
+    const gbPillT = gbMore.querySelector('.gb-pill-t');
+    function gbStackSize(){
+      // height of exactly the first 3 cards (+ gaps), so only 3 are visible and the section never grows
+      const cards = guestbookList.querySelectorAll('.guestbook-entry');
+      if (cards.length <= GB_VISIBLE){ guestbookList.style.maxHeight = ''; return; }
+      const last = cards[GB_VISIBLE - 1];
+      guestbookList.style.maxHeight = (last.offsetTop + last.offsetHeight + 4) + 'px';
+    }
+    function gbStackCount(){
+      const cards = guestbookList.querySelectorAll('.guestbook-entry');
+      const total = cards.length;
+      const bottom = guestbookList.scrollTop + guestbookList.clientHeight;
+      let hidden = 0;
+      cards.forEach((c) => { if (c.offsetTop + 8 >= bottom) hidden++; });
+      const more = total > GB_VISIBLE && hidden > 0;
+      gbMore.hidden = !more;
+      guestbookList.classList.toggle('has-more', more);
+      if (more) gbPillT.textContent = '+' + hidden + (hidden === 1 ? ' more wish' : ' more wishes') + ' \u00b7 scroll';
+    }
+    function gbStackRefresh(){
+      guestbookList.querySelectorAll('.guestbook-entry').forEach((c) => {
+        const m = c.querySelector('.gb-msg');
+        if (m && !c.classList.contains('open')) c.classList.toggle('can-expand', m.scrollHeight > m.clientHeight + 1);
+      });
+      gbStackSize(); gbStackCount();
+    }
+    guestbookList.addEventListener('scroll', gbStackCount, { passive: true });
+    window.addEventListener('resize', () => requestAnimationFrame(gbStackRefresh));
+    gbMore.querySelector('.gb-pill').addEventListener('click', () => {
+      const first = guestbookList.querySelector('.guestbook-entry');
+      const step = first ? first.offsetHeight + 14 : 120;
+      guestbookList.scrollBy({ top: step, behavior: 'smooth' });
+    });
+    guestbookList.addEventListener('click', (e) => {            // tap a long wish to read it in full
+      if (e.target.closest('.wish-heart')) return;
+      const card = e.target.closest('.guestbook-entry');
+      if (!card || !(card.classList.contains('can-expand') || card.classList.contains('open'))) return;
+      card.classList.toggle('open');
+      if (!card.classList.contains('open')) card.classList.add('can-expand');
+      gbStackCount();
+    });
+
     function renderEntries(docs){
       const hid = window.__gbHidden; if (hid && hid.size) docs = docs.filter(d => !hid.has(d.id));
       guestbookList.textContent = '';
@@ -3672,6 +3721,7 @@ html,body{background-image:none!important}
         p.className = 'guestbook-empty';
         p.textContent = window.__msg ? window.__msg('m_gbEmpty') : 'Be the first to leave a wish for Keziah!';
         guestbookList.appendChild(p);
+        guestbookList.style.maxHeight = ''; gbMore.hidden = true; guestbookList.classList.remove('has-more');
         return;
       }
       docs.forEach((d) => {
@@ -3718,6 +3768,8 @@ html,body{background-image:none!important}
         entry.appendChild(foot);
         guestbookList.appendChild(entry);
       });
+      requestAnimationFrame(gbStackRefresh);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(gbStackRefresh);
     }
 
     guestbookList.addEventListener('click', async (e) => {
@@ -6816,6 +6868,25 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 @keyframes wishPop{40%{transform:scale(1.4)}}
 @media (max-width:480px){.wish-cat span{padding:7px 11px}.guestbook-entry.wish-card{padding-left:34px}}
 @media (prefers-reduced-motion:reduce){.wish-heart.pop svg{animation:none}}
+
+/* ===== Wishes: only 3 cards visible, the rest piled underneath + scrollable ===== */
+.guestbook-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:rgba(184,145,79,.55) transparent;-webkit-overflow-scrolling:touch}
+.guestbook-list.has-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.guestbook-list .guestbook-entry{scroll-snap-align:start;flex:0 0 auto}
+.wish-card .gb-msg{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.wish-card.open .gb-msg{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+.wish-card.can-expand{cursor:pointer}
+.wish-card.can-expand .gb-msg::after{content:none}
+.gb-more{position:relative;margin-top:-2px;text-align:center;padding-bottom:6px}
+.gb-more[hidden]{display:none}
+.gb-ghost{display:block;height:9px;border:1px solid rgba(194,162,106,.4);border-top:0;background:var(--glass,rgba(255,255,255,.8));box-shadow:0 8px 14px -10px rgba(110,76,40,.5)}
+.gb-ghost.g1{margin:0 14px;border-radius:0 0 12px 12px}
+.gb-ghost.g2{margin:-1px 28px 0;height:7px;border-radius:0 0 12px 12px;opacity:.75}
+.gb-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(184,145,79,.45);background:rgba(255,252,246,.92);color:var(--gold-text,#8a6a2d);font-family:var(--sans);font-size:.56rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gb-pill:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gb-pill .arr{display:inline-block;animation:gbNudge 1.6s ease-in-out infinite}
+@keyframes gbNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.gb-pill .arr{animation:none}}
 </style>
 <style id="kz-butterflies-css">
 #kzButterflies{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.6s ease}
