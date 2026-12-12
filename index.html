@@ -3713,8 +3713,14 @@ html,body{background-image:none!important}
       gbStackCount();
     });
 
+    const gbKnown = new Set();                            // ids already shown, so only genuinely new wishes get the entrance
+    let gbFirstPaint = true;
+    const gbReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function renderEntries(docs){
       const hid = window.__gbHidden; if (hid && hid.size) docs = docs.filter(d => !hid.has(d.id));
+      // remember where every card is now, so the ones that stay can glide to their new place (FLIP)
+      const prevTops = new Map(), prevScroll = guestbookList.scrollTop;
+      guestbookList.querySelectorAll('.guestbook-entry').forEach(c => prevTops.set(c.dataset.id, c.getBoundingClientRect().top));
       guestbookList.textContent = '';
       if (docs.length === 0){
         const p = document.createElement('p');
@@ -3729,6 +3735,8 @@ html,body{background-image:none!important}
         const entry = document.createElement('div');
         entry.className = 'guestbook-entry wish-card';
         entry.dataset.id = d.id;
+        if (!gbFirstPaint && !gbKnown.has(d.id) && !gbReduce) entry.classList.add('gb-new', 'mk-in', 'mk-quiet');
+        gbKnown.add(d.id);
 
         const top = document.createElement('div');
         top.className = 'wish-top';
@@ -3768,6 +3776,24 @@ html,body{background-image:none!important}
         entry.appendChild(foot);
         guestbookList.appendChild(entry);
       });
+      gbFirstPaint = false;
+      guestbookList.scrollTop = prevScroll;
+      if (!gbReduce && prevTops.size) {
+        const moved = [];
+        guestbookList.querySelectorAll('.guestbook-entry:not(.gb-new)').forEach(c => {
+          if (!prevTops.has(c.dataset.id)) return;
+          const dy = prevTops.get(c.dataset.id) - c.getBoundingClientRect().top;
+          if (Math.abs(dy) < 2) return;
+          c.style.transition = 'none'; c.style.transform = 'translateY(' + dy + 'px)'; moved.push(c);
+        });
+        if (moved.length) {
+          void guestbookList.offsetHeight;
+          requestAnimationFrame(() => moved.forEach(c => {
+            c.style.transition = 'transform .75s cubic-bezier(.22,1,.36,1)'; c.style.transform = '';
+            setTimeout(() => { c.style.transition = ''; }, 800);
+          }));
+        }
+      }
       requestAnimationFrame(gbStackRefresh);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(gbStackRefresh);
     }
@@ -3857,7 +3883,7 @@ html,body{background-image:none!important}
       const wait = 8000 - (Date.now() - lastPostAt);            // gentle anti-spam cooldown
       if (wait > 0) { say('Please wait a few seconds before posting again.', true); return; }
       const submitBtn = guestbookForm.querySelector('.submit-btn');
-      submitBtn.disabled = true;
+      submitBtn.disabled = true; submitBtn.classList.add('is-sending');
       // Mirror of the guestbook rules in firestore.rules: keys = name, message, category, createdAt (server time).
       // Strings are cut by code points (not UTF-16 units) so an emoji is never split in half at the limit.
       const cut = (str, n) => Array.from(str).slice(0, n).join('');
@@ -3869,6 +3895,7 @@ html,body{background-image:none!important}
           new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('Timed out waiting for Firestore (no response in 15s). Check the connection, the Firestore database and the API-key / domain restrictions.'), { code: 'timeout' })), 15000))
         ]);
         lastPostAt = Date.now();
+        guestbookList.scrollTo({ top: 0, behavior: gbReduce ? 'auto' : 'smooth' });   // bring the new wish into view
         guestbookForm.reset();
         say('Thank you! Your wish for Keziah has been posted.');
         setTimeout(() => say(''), 5000);
@@ -3882,7 +3909,7 @@ html,body{background-image:none!important}
           : (code === 'unavailable' || code === 'timeout') ? "Couldn't reach the server. Please check your connection and try again."
           : "Couldn't post your message. Please try again.", true);
       } finally {
-        submitBtn.disabled = false;
+        submitBtn.disabled = false; submitBtn.classList.remove('is-sending');
       }
     });
   }
@@ -6887,6 +6914,19 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 .gb-pill .arr{display:inline-block;animation:gbNudge 1.6s ease-in-out infinite}
 @keyframes gbNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.gb-pill .arr{animation:none}}
+
+/* ===== Wishes: smooth entrance for a newly posted wish ===== */
+@keyframes gbWishIn{0%{opacity:0;transform:translateY(-26px) scale(.9);filter:blur(6px)}55%{opacity:1;transform:translateY(5px) scale(1.018);filter:blur(0)}80%{transform:translateY(-1px) scale(.998)}100%{opacity:1;transform:none;filter:none}}
+@keyframes gbWishGlow{0%{box-shadow:0 0 0 2px rgba(214,178,104,.85),0 0 26px 4px rgba(244,208,132,.7)}100%{box-shadow:0 12px 20px -14px rgba(110,76,40,.5),0 0 0 0 rgba(214,178,104,0)}}
+@keyframes gbWishQuote{0%{opacity:0;scale:.3;rotate:-25deg}65%{opacity:1;scale:1.25;rotate:6deg}100%{opacity:1;scale:1;rotate:0deg}}
+@keyframes gbStatusIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body .guestbook-entry.wish-card.gb-new{opacity:1;animation:gbWishIn 1s cubic-bezier(.22,1,.36,1) both,gbWishGlow 2.4s ease-out .25s both !important}
+body .guestbook-entry.wish-card.gb-new::before{animation:gbWishQuote .9s cubic-bezier(.22,1,.36,1) .35s backwards !important}
+#gbStatus:not([hidden]){animation:gbStatusIn .5s ease both}
+.submit-btn.is-sending{opacity:.8;pointer-events:none}
+.submit-btn.is-sending::after{content:'';display:inline-block;width:.8em;height:.8em;margin-left:.7em;vertical-align:-.1em;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:gbSpin .8s linear infinite}
+@keyframes gbSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body .guestbook-entry.wish-card.gb-new,body .guestbook-entry.wish-card.gb-new::before,#gbStatus:not([hidden]),.submit-btn.is-sending::after{animation:none !important}}
 </style>
 <style id="kz-butterflies-css">
 #kzButterflies{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.6s ease}
