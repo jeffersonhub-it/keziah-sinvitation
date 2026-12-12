@@ -2838,6 +2838,19 @@ html,body{background-image:none!important}
       <input type="text" class="sp-input" id="spLookupIn" placeholder="Type your full name" autocomplete="off" autocapitalize="words" maxlength="80" aria-label="Type your full name">
       <button type="button" class="sp-submit" id="spLookupBtn">Continue</button>
       <p class="sp-err" id="spLookupErr" role="alert"></p>
+      <button type="button" class="sp-showlist" id="spShowBtn" aria-expanded="false" aria-controls="spPublicList">
+        <span class="sp-showlist-label">Show Ninong / Ninang</span>
+        <svg class="sp-showlist-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="sp-public" id="spPublicList" aria-hidden="true">
+        <div class="sp-public-inner">
+          <div class="sp-public-card">
+            <div class="sp-public-group"><h3 class="sp-public-title">Ninong</h3><ul class="sp-public-names" id="spPublicNinong"></ul></div>
+            <div class="sp-public-group"><h3 class="sp-public-title">Ninang</h3><ul class="sp-public-names" id="spPublicNinang"></ul></div>
+            <button type="button" class="sp-hidelist" id="spHideBtn">Hide List</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sponsor-grid" id="sponsorGrid" hidden style="display:none"></div>
 
@@ -3502,6 +3515,25 @@ html,body{background-image:none!important}
 .sp-submit{width:100%;min-height:52px;border:0;border-radius:999px;cursor:pointer;font:700 .78rem var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#C9A76A,#A97F3A);box-shadow:0 12px 24px -12px rgba(143,108,46,.8);transition:filter .2s,transform .15s,opacity .2s}
 .sp-submit:hover:not(:disabled){filter:brightness(1.05)}.sp-submit:active:not(:disabled){transform:scale(.98)}
 .sp-submit:disabled{opacity:.5;cursor:not-allowed}
+
+/* Show Ninong / Ninang (names only) */
+.sp-showlist{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:46px;padding:0 26px;border-radius:999px;cursor:pointer;font:700 .72rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#8F6C2E;background:rgba(255,250,240,.9);border:1.5px solid #C9A76A;box-shadow:0 8px 18px -12px rgba(143,108,46,.6);transition:background .2s,color .2s,transform .15s}
+.sp-showlist:hover{background:#FBEFD8}.sp-showlist:active{transform:scale(.98)}
+.sp-showlist:focus-visible,.sp-hidelist:focus-visible{outline:3px solid rgba(184,145,79,.5);outline-offset:2px}
+.sp-showlist-chev{width:16px;height:16px;transition:transform .35s ease}
+.sp-showlist[aria-expanded="true"] .sp-showlist-chev{transform:rotate(180deg)}
+.sp-public{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s ease,opacity .35s ease,visibility 0s linear .45s}
+.sp-public.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .45s ease,opacity .35s ease,visibility 0s}
+.sp-public-inner{overflow:hidden;min-height:0}
+.sp-public-card{margin-top:16px;padding:22px 18px 20px;border-radius:20px;background:linear-gradient(180deg,#FFFBF3,#FDF1EC);border:1px solid rgba(201,167,106,.55);box-shadow:0 18px 36px -24px rgba(143,108,46,.55)}
+.sp-public-group+.sp-public-group{margin-top:18px;padding-top:18px;border-top:1px dashed rgba(201,167,106,.6)}
+.sp-public-title{margin:0 0 10px;font:italic 600 1.35rem var(--serif,Georgia,serif);color:#A97F3A;letter-spacing:.03em}
+.sp-public-names{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sp-public-names li{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.7);color:#6B4A3A;font:500 1rem var(--sans);word-break:break-word}
+.sp-public-names li.empty{background:none;color:#a38a7a;font-style:italic}
+.sp-hidelist{margin-top:18px;min-height:42px;padding:0 24px;border-radius:999px;cursor:pointer;font:700 .7rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#C9A76A,#A97F3A)}
+@media (max-width:480px){.sp-public-card{padding:18px 12px}.sp-showlist{width:100%;max-width:300px}}
+@media (prefers-reduced-motion:reduce){.sp-public,.sp-public.open,.sp-showlist-chev{transition:none}}
 .sp-lookup{max-width:420px;margin:0 auto 22px;text-align:center}.sp-lookup .sp-submit{max-width:240px}.sp-verify{margin:0 0 6px}
 .sp-verify[hidden],.sp-after[hidden]{display:none}
 .sp-input{width:100%;box-sizing:border-box;min-height:50px;padding:12px 16px;border:1px solid rgba(184,145,79,.55);border-radius:14px;background:#fffdf8;color:var(--ink);font:500 1rem var(--serif);text-align:center;margin:0 0 12px}
@@ -4238,11 +4270,34 @@ html,body{background-image:none!important}
     }
     function paintAll(){ sponsorGrid.querySelectorAll('.sponsor-card').forEach(paintCard); }
 
+    /* Public "Show Ninong / Ninang" list: names only, fed by the same list renderSponsors() uses
+       (sponsorsData, or the saved Edit Mode list), so it updates whenever the owner edits sponsors. */
+    function renderPublicNames(list){
+      [['Ninong','spPublicNinong'],['Ninang','spPublicNinang']].forEach(([role,id]) => {
+        const ul = document.getElementById(id); if (!ul) return;
+        const names = list.filter(sp => sp.role === role);
+        ul.innerHTML = names.length ? names.map(sp => `<li>${escH(sp.name)}</li>`).join('') : '<li class="empty">No names yet</li>';
+      });
+    }
+    (function(){
+      const box = document.getElementById('spPublicList'), show = document.getElementById('spShowBtn'), hide = document.getElementById('spHideBtn');
+      if (!box || !show || !hide) return;
+      const label = show.querySelector('.sp-showlist-label');
+      function set(open){
+        box.classList.toggle('open', open); box.setAttribute('aria-hidden', open ? 'false' : 'true');
+        show.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (label) label.textContent = open ? 'Hide Ninong / Ninang' : 'Show Ninong / Ninang';
+      }
+      show.addEventListener('click', () => set(!box.classList.contains('open')));
+      hide.addEventListener('click', () => { set(false); show.focus({ preventScroll: true }); });
+    })();
+
     let sponsorList = [];
     function renderSponsors(list){
       list = (Array.isArray(list) ? list : []).filter(sp => sp && typeof sp.name === 'string' && sp.name.trim())
         .map(sp => ({ name: sp.name.trim().slice(0, 60), role: sp.role === 'Ninang' ? 'Ninang' : 'Ninong' }));
       sponsorList = list;
+      renderPublicNames(list);
       if (modal.classList.contains('open')) closeModal();
       sponsorGrid.innerHTML = '';
       list.forEach((sp) => {
