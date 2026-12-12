@@ -40,7 +40,7 @@ written into the served files at deploy time. `scripts/sync_event_meta.py` does 
 
 ```
 pip install pillow                      # only needed for the picture
-python3 scripts/sync_event_meta.py      # reads the saved date from Firestore, updates index.html + og-image.jpg
+python3 scripts/sync_event_meta.py      # reads the saved date from Firestore, updates index.html + the og:image file (currently og-image-v2.jpg)
 ```
 It updates the 5 date-bearing tags (description, og:description, og:image:alt, twitter:description, twitter:image:alt), adds a
 `?v=<date>` suffix to the og:image / twitter:image URLs (so crawlers fetch the new picture), and redraws `og-image.jpg` from
@@ -73,3 +73,7 @@ the ceremony time text, the video `aria-label`, and the stored `t.dateText` / `t
 `DEFAULT_EVENT` (new installs) and the static `<meta>` tags, which the script regenerates (crawlers need literal text there).
 A "December 20" date was not present anywhere in the files; if you saw it, it was a value saved in Firestore - which now wins and
 is shown everywhere.
+
+
+## Preview image filename (versioned)
+The preview picture is now `og-image-v2.jpg` (the old `og-image.jpg` is kept only so old shared messages still load). The sync script follows whatever filename the `og:image` tag uses. To force a brand-new crawler fetch in future, copy the image to `og-image-v3.jpg` and change the 3 image tags.

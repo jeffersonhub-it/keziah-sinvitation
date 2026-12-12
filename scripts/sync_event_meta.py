@@ -173,7 +173,7 @@ def main():
         if 'data-kz-event-meta="text"' in tag:
             new = DATE_PHRASE.sub(lambda mm: date_text + mm.group(1) + time_text, tag)
         elif 'data-kz-event-meta="image"' in tag:
-            new = re.sub(r'(og-image\.jpg)(\?v=[0-9A-Za-z]+)?', r'\1?v=' + stamp, tag)
+            new = re.sub(r'(og-image(?:-v\d+)?\.jpg)(\?v=[0-9A-Za-z]+)?', r'\1?v=' + stamp, tag)
         else:
             return tag
         if new != tag:
@@ -186,7 +186,9 @@ def main():
         sys.exit('ERROR: no <meta data-kz-event-meta="text"> tags found in index.html.')
 
     # ---- image ----
-    img_base, img_out = os.path.join(a.site_dir, 'og-base.jpg'), os.path.join(a.site_dir, 'og-image.jpg')
+    mi = re.search(r'<meta property="og:image"[^>]*content="[^"]*/(og-image(?:-v\d+)?\.jpg)', html)
+    img_name = mi.group(1) if mi else 'og-image.jpg'   # the file the og:image tag really points to (e.g. og-image-v2.jpg)
+    img_base, img_out = os.path.join(a.site_dir, 'og-base.jpg'), os.path.join(a.site_dir, img_name)
     old = DATE_PHRASE.search(html[html.find('data-kz-event-meta="text"'):] if 'data-kz-event-meta="text"' in html else '')
     new_phrase = date_text + (old.group(1) if old else ', ') + time_text
     want_image = (not a.no_image) and os.path.exists(img_base) and (
@@ -221,7 +223,7 @@ def main():
             font = ImageFont.load_default()
         ImageDraw.Draw(im).text((600, 392), '%s  \u00b7  %s' % (date_text, time_text), font=font, fill=(135, 106, 56), anchor='mm')
         im.save(img_out, quality=92, subsampling=0)
-        print('og-image.jpg regenerated.')
+        print('%s regenerated.' % img_name)
     print('Done. Deploy the updated files, then refresh the link preview cache (see EVENT-DATE.md).')
 
 

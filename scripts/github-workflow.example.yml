@@ -23,7 +23,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "event-date-bot"; git config user.email "actions@users.noreply.github.com"
-            git add index.html og-image.jpg
+            git add index.html og-image*.jpg
             git commit -m "Sync link-preview date with saved event date"
             git push
           else
