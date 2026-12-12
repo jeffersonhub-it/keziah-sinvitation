@@ -2,11 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // >>> BEFORE PUBLISHING: replace the email below with the owner account you create
-    // >>> in Firebase Console > Authentication > Users (see EDIT-MODE.md).
+    // Owner = the single Email/Password account created in Firebase Console > Authentication > Users.
+    // Guests are never signed in, so request.auth is null for them and isOwner() is false.
     function isOwner() {
       return request.auth != null
-          && request.auth.token.email == 'OWNER_EMAIL@example.com';
+          && request.auth.token.email == 'jg6912711@gmail.com';
     }
 
     // ---- Live heart counter (can only grow, and only in small steps) ----
@@ -18,6 +18,7 @@ service cloud.firestore {
                     && request.resource.data.count >= 0
                     && request.resource.data.count <= 200;
       allow update: if docId == 'heroHeart'
+                    && request.resource.data.keys().hasOnly(['count'])
                     && request.resource.data.count is int
                     && request.resource.data.count >= resource.data.count
                     && request.resource.data.count <= resource.data.count + 200;
@@ -27,7 +28,8 @@ service cloud.firestore {
     // ---- "Viewing now" heartbeats (server time only; counted via count() query) ----
     match /presence/{sessionId} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['lastSeen'])
+      allow create, update: if sessionId.matches('[A-Za-z0-9-]{1,64}')
+                            && request.resource.data.keys().hasOnly(['lastSeen'])
                             && request.resource.data.lastSeen == request.time;
       allow delete: if false;
     }
@@ -48,20 +50,23 @@ service cloud.firestore {
     }
 
     // ---- Guestbook / "Wishes for Keziah" ----
-    // Existing entries (name, message, createdAt) stay valid. New optional field: category.
-    // Guests can only create; the owner can also delete (Edit Mode > Guestbook > Delete).
+    // Visitors (no login needed) can only CREATE a wish with exactly these fields:
+    //   name (1-60 chars), message (2-500 chars), category (one of 3 options), createdAt (server time).
+    // Anyone can read. Visitors cannot update or delete; only the owner can delete (Edit Mode).
     match /guestbook/{entryId} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['name','message','category','createdAt'])
-                    && request.resource.data.keys().hasAll(['name','message','createdAt'])
+                    && request.resource.data.keys().hasAll(['name','message','category','createdAt'])
                     && request.resource.data.name is string
                     && request.resource.data.message is string
+                    && request.resource.data.category is string
                     && request.resource.data.name.size() > 0
-                    && request.resource.data.message.size() > 1
                     && request.resource.data.name.size() <= 60
+                    && request.resource.data.name.matches('[\\s\\S]*\\S[\\s\\S]*')        // not just spaces
+                    && request.resource.data.message.size() > 1
                     && request.resource.data.message.size() <= 500
-                    && (!('category' in request.resource.data)
-                        || request.resource.data.category in ['Sweet Wishes', 'Prayers & Blessings', 'Messages for Keziah'])
+                    && request.resource.data.message.matches('[\\s\\S]*\\S[\\s\\S]*')     // not just spaces / blank lines
+                    && request.resource.data.category in ['Sweet Wishes', 'Prayers & Blessings', 'Messages for Keziah']
                     && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isOwner();
@@ -84,7 +89,8 @@ service cloud.firestore {
     // ---- Ninong/Ninang RSVP (one response per name; create only) ----
     match /sponsorRSVP/{slug} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['name','role','church','reception','respondedAt'])
+      allow create: if slug.matches('[a-z0-9-]{1,60}')
+                    && request.resource.data.keys().hasOnly(['name','role','church','reception','respondedAt'])
                     && request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() <= 60
@@ -95,20 +101,21 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // ---- Edit mode: section backgrounds (owner login required to write) ----
+    // ---- Edit mode: section backgrounds (public read, owner-only write) ----
     match /siteBackgrounds/{id} {
       allow read: if true;
-      allow write: if isOwner()
+      allow create, update: if isOwner()
         && id in ['gate','hero','countdown','gallery','details','location','sponsors','gifts','rsvp','guestbook','thankyou']
         && request.resource.data.keys().hasOnly(['img','fit','color','updatedAt'])
         && (request.resource.data.img == null
             || (request.resource.data.img is string && request.resource.data.img.size() < 950000));
+      allow delete: if isOwner();
     }
 
-    // ---- Edit mode: texts, lists and photos (owner login required to write) ----
+    // ---- Edit mode: texts, lists and photos (public read, owner-only write) ----
     match /siteContent/{id} {
       allow read: if true;
-      allow write: if isOwner() && (
+      allow create, update: if isOwner() && (
            (id == 'main'
             && request.resource.data.keys().hasOnly(['data','updatedAt'])
             && request.resource.data.data is map)
@@ -116,6 +123,9 @@ service cloud.firestore {
             && request.resource.data.keys().hasOnly(['img','updatedAt'])
             && (request.resource.data.img == null
                 || (request.resource.data.img is string && request.resource.data.img.size() < 950000))));
+      allow delete: if isOwner();
     }
+
+    // Everything not listed above is denied by default (no catch-all rule).
   }
 }
