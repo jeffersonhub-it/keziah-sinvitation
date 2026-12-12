@@ -6897,8 +6897,7 @@ body.kz-landed .poster-frame{animation:none!important;opacity:1!important;transi
 @media (prefers-reduced-motion:reduce){.wish-heart.pop svg{animation:none}}
 
 /* ===== Wishes: only 3 cards visible, the rest piled underneath + scrollable ===== */
-.guestbook-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:rgba(184,145,79,.55) transparent;-webkit-overflow-scrolling:touch}
-.guestbook-list.has-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.guestbook-list{position:relative;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:rgba(184,145,79,.28) transparent;-webkit-overflow-scrolling:touch}
 .guestbook-list .guestbook-entry{scroll-snap-align:start;flex:0 0 auto}
 .wish-card .gb-msg{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .wish-card.open .gb-msg{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
@@ -6927,6 +6926,14 @@ body .guestbook-entry.wish-card.gb-new::before{animation:gbWishQuote .9s cubic-b
 .submit-btn.is-sending::after{content:'';display:inline-block;width:.8em;height:.8em;margin-left:.7em;vertical-align:-.1em;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:gbSpin .8s linear infinite}
 @keyframes gbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){body .guestbook-entry.wish-card.gb-new,body .guestbook-entry.wish-card.gb-new::before,#gbStatus:not([hidden]),.submit-btn.is-sending::after{animation:none !important}}
+
+/* ===== Wishes scrollbar: ultra-thin, crisp, only noticeable on hover/scroll ===== */
+.guestbook-list{-webkit-mask-image:none;mask-image:none;padding-right:5px}
+.guestbook-list:hover{scrollbar-color:rgba(184,145,79,.55) transparent}
+.guestbook-list::-webkit-scrollbar{width:3px}
+.guestbook-list::-webkit-scrollbar-track{background:transparent}
+.guestbook-list::-webkit-scrollbar-thumb{background:rgba(184,145,79,.28);border-radius:3px}
+.guestbook-list:hover::-webkit-scrollbar-thumb{background:rgba(184,145,79,.6)}
 </style>
 <style id="kz-butterflies-css">
 #kzButterflies{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.6s ease}
