@@ -2745,7 +2745,7 @@ html,body{background-image:none!important}
         <input type="text" id="gbName" name="gbName" placeholder="Your name" required maxlength="60">
       </div>
       <fieldset class="field wish-cats">
-        <legend>Type of wish <em>(optional)</em></legend>
+        <legend>Type of wish</legend>
         <div class="wish-cat-row">
           <label class="wish-cat"><input type="radio" name="gbCategory" value="Sweet Wishes"><span>Sweet Wishes</span></label>
           <label class="wish-cat"><input type="radio" name="gbCategory" value="Prayers &amp; Blessings"><span>Prayers &amp; Blessings</span></label>
@@ -3791,12 +3791,13 @@ html,body{background-image:none!important}
       const name = nameInput.value.trim().replace(/\s+/g, ' ');
       const message = msgInput.value.trim().replace(/\n{3,}/g, '\n\n');
       const catEl = guestbookForm.querySelector('input[name="gbCategory"]:checked');
-      const category = catEl && CATS.includes(catEl.value) ? catEl.value : '';
+      const category = catEl && CATS.includes(catEl.value) ? catEl.value : '';   // required by firestore.rules
 
       const gbStatus = document.getElementById('gbStatus');
       const say = (t, bad) => { if (!gbStatus) return; gbStatus.textContent = t; gbStatus.classList.toggle('bad', !!bad); gbStatus.hidden = !t; };
       if (!name) { say('Please tell us your name.', true); nameInput.focus(); return; }
       if (!message) { say('Please write a message for Keziah.', true); msgInput.focus(); return; }
+      if (!category) { say('Please choose a type of wish.', true); return; }
       // firestore.rules counts characters (code points), JS .length counts UTF-16 units: a lone emoji has length 2 but size() 1
       const msgChars = Array.from(message).length;
       if (msgChars < 2) { say('Your message is a little too short.', true); msgInput.focus(); return; }
@@ -3805,11 +3806,10 @@ html,body{background-image:none!important}
       if (wait > 0) { say('Please wait a few seconds before posting again.', true); return; }
       const submitBtn = guestbookForm.querySelector('.submit-btn');
       submitBtn.disabled = true;
-      // Mirror of the guestbook rules in firestore.rules: keys = name, message, [category], createdAt (server time).
+      // Mirror of the guestbook rules in firestore.rules: keys = name, message, category, createdAt (server time).
       // Strings are cut by code points (not UTF-16 units) so an emoji is never split in half at the limit.
       const cut = (str, n) => Array.from(str).slice(0, n).join('');
-      const payload = { name: cut(name, 60), message: cut(message, 500), createdAt: serverTimestamp() };
-      if (category) payload.category = category;
+      const payload = { name: cut(name, 60), message: cut(message, 500), category, createdAt: serverTimestamp() };
       try {
         // addDoc() waits for the server; without this timeout a blocked/offline connection would hang forever with no error
         const ref = await Promise.race([
