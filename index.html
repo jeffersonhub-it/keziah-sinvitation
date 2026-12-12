@@ -34,8 +34,10 @@
   4. "[Reception Venue Address]" → reception address (Location section)
                                  and its Get Directions map link
   5. "photo1.jpg" etc.        → gallery photos, in the gallery section
-  6. "COUNTDOWN TARGET"       → in the <script>, already set to
-                                 Dec 27, 2026, 10:00 AM
+  6. EVENT DATE & TIME       → ONE source: Edit Mode > Details > "Petsa at oras ng
+                                 ceremony" (saved as `cd`). The only default for a new
+                                 install is DEFAULT_EVENT in the script block id="kz-event-core".
+                                 See EVENT-DATE.md.
   7. "[Ninong/Ninang Name #]" → Principal Sponsors names, in the
                                  `sponsorsData` array near the bottom
   8. "[Brand Name #]" and     → Gift Suggestions brands/ideas, in the
@@ -62,9 +64,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Keziah's Christening</title>
-<meta name="description" content="You're invited to Keziah's Christening — December 27, 2026, 10:00 AM, Muntinlupa City. Open your invitation and RSVP.">
+<meta name="description" data-kz-event-meta="text" content="You're invited to Keziah's Christening — December 27, 2026, 10:00 AM, Muntinlupa City. Open your invitation and RSVP.">
 <meta name="robots" content="noindex, nofollow">
 <!-- ===== Link preview (Open Graph + Twitter). Static on purpose: Messenger/Facebook crawlers do not run JavaScript. =====
+     The date/time inside the tags marked data-kz-event-meta is GENERATED from the saved event date by
+     scripts/sync_event_meta.py (see EVENT-DATE.md). The in-page script below also keeps them in step for
+     real browsers, but that does NOT change what Facebook/Messenger/Twitter crawlers see.
      SITE URL: replace every https://YOUR-SITE-URL below (5 places) with your real https address (no trailing "?..."). -->
 <link rel="canonical" href="https://YOUR-SITE-URL/">
 <meta property="og:type" content="website">
@@ -72,23 +77,123 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://YOUR-SITE-URL/">
 <meta property="og:title" content="Keziah's Christening — You're Invited">
-<meta property="og:description" content="December 27, 2026 · 10:00 AM · Muntinlupa City. Open your invitation and RSVP.">
-<meta property="og:image" content="https://YOUR-SITE-URL/og-image.jpg">
-<meta property="og:image:secure_url" content="https://YOUR-SITE-URL/og-image.jpg">
+<meta property="og:description" data-kz-event-meta="text" content="December 27, 2026 · 10:00 AM · Muntinlupa City. Open your invitation and RSVP.">
+<meta property="og:image" data-kz-event-meta="image" content="https://YOUR-SITE-URL/og-image.jpg">
+<meta property="og:image:secure_url" data-kz-event-meta="image" content="https://YOUR-SITE-URL/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="You're invited to Keziah's Christening, December 27, 2026, 10:00 AM">
+<meta property="og:image:alt" data-kz-event-meta="text" content="You're invited to Keziah's Christening, December 27, 2026, 10:00 AM">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Keziah's Christening — You're Invited">
-<meta name="twitter:description" content="December 27, 2026 · 10:00 AM · Muntinlupa City. Open your invitation and RSVP.">
-<meta name="twitter:image" content="https://YOUR-SITE-URL/og-image.jpg">
-<meta name="twitter:image:alt" content="You're invited to Keziah's Christening, December 27, 2026, 10:00 AM">
+<meta name="twitter:description" data-kz-event-meta="text" content="December 27, 2026 · 10:00 AM · Muntinlupa City. Open your invitation and RSVP.">
+<meta name="twitter:image" data-kz-event-meta="image" content="https://YOUR-SITE-URL/og-image.jpg">
+<meta name="twitter:image:alt" data-kz-event-meta="text" content="You're invited to Keziah's Christening, December 27, 2026, 10:00 AM">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23B8914F'/%3E%3Cpath transform='translate(3.6 3.4) scale(.7)' d='M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1.2 4.5 2.7C12 6.2 13.5 5 15.5 5 19 5 21.5 8.5 20.5 12.5 18 16.65 12 21 12 21z' fill='%23FBF8F1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#FBF8F1">
+<style id="kz-event-pending">html.kz-date-pending [data-event],html.kz-date-pending #cdGrid{visibility:hidden}</style>
+<script id="kz-event-core">
+/* ============================================================================================
+   CENTRAL EVENT DATE  (single source of truth)
+   --------------------------------------------------------------------------------------------
+   The event moment is the Edit Mode field "Petsa at oras ng ceremony" (Firestore: siteContent/main
+   -> data.cd, e.g. "2026-12-27T10:00").  It is ALWAYS Philippine time (Asia/Manila, UTC+8, no DST),
+   whatever timezone the visitor or the editor is in.  Everything that shows or uses the date reads
+   it from window.KZEvent:  countdown, cover caption, Event Details, calendar buttons, post-event
+   mode, aria-labels and the in-page <meta> tags.
+   DEFAULT_EVENT below is the ONLY built-in date (used when nothing has been saved yet).  A saved
+   Firestore date always wins over it.
+   Elements show the date by carrying  data-event="date|time|datetime|weekday|full".
+   ============================================================================================ */
+(function(){
+  'use strict';
+  var DEFAULT_EVENT = '2026-12-27T10:00';          // <- the one and only default (Manila wall-clock time)
+  var OFFSET_H = 8;                                 // Asia/Manila = UTC+8 all year
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;
+  var TZ_RE = /([zZ]|[+-]\d\d:?\d\d)$/;
+  var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  function compose(y, mo, d, h, mi){
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && h >= 0 && h <= 23 && mi >= 0 && mi <= 59 && y >= 1970 && y <= 2200)) return null;
+    var t = new Date(Date.UTC(y, mo - 1, d));
+    if (t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;       // e.g. Feb 31
+    return y + '-' + p2(mo) + '-' + p2(d) + 'T' + p2(h) + ':' + p2(mi);
+  }
+  /* any accepted input -> canonical "YYYY-MM-DDTHH:mm" in Manila wall-clock time, or null */
+  function normalize(v){
+    if (typeof v !== 'string') return null;
+    v = v.trim();
+    var m = RE.exec(v);
+    if (m) return compose(+m[1], +m[2], +m[3], +m[4], +m[5]);
+    if (TZ_RE.test(v)){                              // legacy value carrying its own offset -> express it in Manila time
+      var ms = Date.parse(v); if (isNaN(ms)) return null;
+      var u = new Date(ms + OFFSET_H * 36e5);
+      return compose(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes());
+    }
+    return null;
+  }
+  /* older saves kept only the display texts ("December 20, 2026" + "10:00 AM"); rebuild a date from them */
+  function fromLegacyText(dateText, timeText){
+    var m = /^\s*([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\s*$/.exec(String(dateText || '')); if (!m) return null;
+    var mi = -1; for (var i = 0; i < 12; i++) if (MONTHS[i].toLowerCase().indexOf(m[1].toLowerCase().slice(0, 3)) === 0){ mi = i; break; }
+    if (mi < 0) return null;
+    var hh = +DEFAULT_EVENT.slice(11, 13), mm = +DEFAULT_EVENT.slice(14, 16);
+    var tm = /(\d{1,2}):(\d{2})\s*([AaPp])\.?[Mm]/.exec(String(timeText || ''));
+    if (tm){ hh = (+tm[1]) % 12 + (/p/i.test(tm[3]) ? 12 : 0); mm = +tm[2]; }
+    return compose(+m[3], mi + 1, +m[2], hh, mm);
+  }
+  function info(iso){
+    var m = RE.exec(iso), y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5];
+    var dateText = MONTHS[mo - 1] + ' ' + d + ', ' + y;
+    var timeText = (h % 12 || 12) + ':' + p2(mi) + ' ' + (h < 12 ? 'AM' : 'PM');
+    var weekday = DAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
+    return { iso: iso, date: new Date(Date.UTC(y, mo - 1, d, h, mi) - OFFSET_H * 36e5),    // the exact instant (no local-timezone maths)
+             dateText: dateText, timeText: timeText, weekday: weekday };
+  }
+  var cur = normalize(DEFAULT_EVENT), subs = [];
+  var DATE_PHRASE = /[A-Z][a-z]+ \d{1,2}, \d{4}(, | · )\d{1,2}:\d{2} [AP]M/;
+  function qa(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function fill(){
+    if (!document.body) return;                       // DOM not ready yet; DOMContentLoaded will call us again
+    var e = info(cur);
+    qa('[data-event]').forEach(function(el){
+      var k = el.getAttribute('data-event'), t =
+        k === 'date' ? e.dateText : k === 'time' ? e.timeText : k === 'weekday' ? e.weekday :
+        k === 'datetime' ? e.dateText + ' \u00b7 ' + e.timeText : k === 'full' ? e.weekday + ', ' + e.dateText : null;
+      if (t !== null && el.textContent !== t) el.textContent = t;
+    });
+    qa('[data-event-aria]').forEach(function(el){
+      el.setAttribute('aria-label', el.getAttribute('data-event-aria').replace('{date}', e.dateText).replace('{time}', e.timeText));
+    });
+    /* In-page copy of the preview tags (helps in-browser use only; link-preview crawlers read the served HTML) */
+    qa('meta[data-kz-event-meta="text"]').forEach(function(el){
+      var c = el.getAttribute('content') || '', n = c.replace(DATE_PHRASE, function(_, sep){ return e.dateText + sep + e.timeText; });
+      if (n !== c) el.setAttribute('content', n);
+    });
+  }
+  var root = document.documentElement;
+  root.classList.add('kz-date-pending');             // hide the date/countdown until the SAVED date is known (no flash of the default)
+  function reveal(){ root.classList.remove('kz-date-pending'); }
+  setTimeout(reveal, 3500);                          // never stay hidden if the network is down
+  window.KZEvent = {
+    DEFAULT: DEFAULT_EVENT, TIMEZONE: 'Asia/Manila', UTC_OFFSET: '+08:00',
+    normalize: normalize, fromLegacyText: fromLegacyText,
+    get: function(){ return info(cur); },
+    /* set(value) : value = saved "cd" (or anything falsy/invalid -> the default). Updates every subscriber + the page. */
+    set: function(v){
+      var n = normalize(v) || normalize(DEFAULT_EVENT), changed = n !== cur; cur = n; fill();
+      if (changed) { var e = info(cur); subs.slice().forEach(function(f){ try { f(e); } catch (x) { console.warn(x); } }); }
+    },
+    onChange: function(f){ if (typeof f === 'function') subs.push(f); },
+    ready: reveal
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
+})();
+</script>
 <style>
   :root{
     --ivory:#FDFBF5;
@@ -2101,7 +2206,7 @@ body.mk-on #thankyou .signature.cr.is-in{ animation:mkWipe 2.2s var(--mk-ease) v
 #bgEditPanel .ed-danger{width:100%;margin-top:14px;color:#b3261e;border-color:#b3261e}
 #bgEditPanel .row .ed-eye{flex-shrink:0}
 #bgEditPanel .row.ed-flash{background:rgba(217,176,96,.38);border-radius:8px;transition:background .4s}
-body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover{outline:2px dashed var(--gold);outline-offset:3px;cursor:pointer}
+body.p5-pick [data-c]:hover,body.p5-pick [data-ph]:hover,body.p5-pick [data-event]:hover{outline:2px dashed var(--gold);outline-offset:3px;cursor:pointer}
 .p5-flash{animation:p5flash 1.4s ease 1}
 @keyframes p5flash{0%,65%{box-shadow:0 0 0 4px rgba(95,191,122,.75)}100%{box-shadow:0 0 0 4px rgba(95,191,122,0)}}
 #bgEditPanel .ed-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
@@ -2420,7 +2525,7 @@ html,body{background-image:none!important}
         webkit-playsinline
         preload="none"
         poster="hero-poster.jpg"
-        aria-label="Video invitation for Keziah's Christening, December 27 2026, 10:00 AM, Muntinlupa City">
+        aria-label="Video invitation for Keziah's Christening, Muntinlupa City" data-event-aria="Video invitation for Keziah's Christening, {date}, {time}, Muntinlupa City">
         <source src="hero-video.mp4" type="video/mp4">
       </video>
       <img class="hero-cover-img" id="heroCoverImg" alt="Keziah" hidden>
@@ -2437,7 +2542,7 @@ html,body{background-image:none!important}
         </button>
       </div>
     </div>
-    <div class="video-caption"><span data-c="eventTitle">Keziah's Christening</span> &middot; <span data-c="dateText">December 27, 2026</span></div>
+    <div class="video-caption"><span data-c="eventTitle">Keziah's Christening</span> &middot; <span data-c="dateText" data-event="date"></span></div>
   </div>
   <div class="hero-scroll"><span>Scroll to open</span><div class="chevron"></div></div>
 </section>
@@ -2619,11 +2724,11 @@ html,body{background-image:none!important}
     <div class="detail-card" id="locationCard">
       <div class="detail-row">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-        <div><h4>Date</h4><p data-c="dateText">December 27, 2026</p></div>
+        <div><h4>Date</h4><p data-c="dateText" data-event="date"></p></div>
       </div>
       <div class="detail-row">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21c4-4 7-7.5 7-11a7 7 0 10-14 0c0 3.5 3 7 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
-        <div><h4>Ceremony</h4><p><span data-c="churchName">[Church Name]</span> &middot; <span data-c="ceremonyTime">10:00 AM</span></p><p data-c="churchAddress" style="font-size:.9em;opacity:.85">[Street], Muntinlupa City</p><a class="map-btn" data-map="church" href="https://www.google.com/maps/search/?api=1&query=Las+Pi%C3%B1as+City+Church" target="_blank" rel="noopener" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c4-4 7-7.5 7-11a7 7 0 10-14 0c0 3.5 3 7 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg> Get Directions</a></div>
+        <div><h4>Ceremony</h4><p><span data-c="churchName">[Church Name]</span> &middot; <span data-c="ceremonyTime" data-event="time"></span></p><p data-c="churchAddress" style="font-size:.9em;opacity:.85">[Street], Muntinlupa City</p><a class="map-btn" data-map="church" href="https://www.google.com/maps/search/?api=1&query=Las+Pi%C3%B1as+City+Church" target="_blank" rel="noopener" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c4-4 7-7.5 7-11a7 7 0 10-14 0c0 3.5 3 7 7 11z"/><circle cx="12" cy="10" r="2.3"/></svg> Get Directions</a></div>
       </div>
       <div class="detail-row">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 21h16M6 21V10a2 2 0 012-2h8a2 2 0 012 2v11M9 21v-5h6v5"/><path d="M12 8V4M9 4h6"/></svg>
@@ -3265,8 +3370,9 @@ html,body{background-image:none!important}
   setActiveDot();
 
   /* ---------------- Live countdown ---------------- */
-  // COUNTDOWN TARGET — set to the christening date & time shown on the poster.
-  let countdownTarget = new Date('2026-12-27T10:00:00+08:00');
+  // COUNTDOWN TARGET — comes from the central event date (window.KZEvent, see <script id="kz-event-core">).
+  // Nothing is hardcoded here: Edit Mode's saved date (or, for a brand-new install, the single default) is used.
+  let countdownTarget = KZEvent.get().date;
 
   const cdDays = document.getElementById('cdDays');
   const cdHours = document.getElementById('cdHours');
@@ -3297,20 +3403,17 @@ html,body{background-image:none!important}
   let countdownInterval = null;
   tickCountdown();
   countdownInterval = setInterval(tickCountdown, 1000);
-  // used by edit mode (and the saved content) to change the date/time live
-  window.__setCountdown = function(str){
-    // Treat any date without an explicit timezone as Philippine Time (UTC+8), so guests
-    // abroad count down to the real ceremony moment. (Edit Mode's date field has no timezone.)
-    const s = String(str);
-    const d = new Date(/([zZ]|[+-]\d\d:?\d\d)$/.test(s) ? s : s + '+08:00');
-    if (isNaN(d)) return;
-    countdownTarget = d;
+  // Re-arm the countdown whenever the central event date changes (Edit Mode live preview, saved content, other tabs).
+  KZEvent.onChange(function(ev){
+    countdownTarget = ev.date;
     cdGrid.style.display = '';
     cdDoneMsg.style.display = 'none';
     clearInterval(countdownInterval);
     tickCountdown();
     if (countdownTarget - new Date() > 0) countdownInterval = setInterval(tickCountdown, 1000);
-  };
+  });
+  // kept for backward compatibility with older code: just forwards to the central date
+  window.__setCountdown = function(str){ KZEvent.set(str); };
 
   /* ---------------- Main RSVP form now saves to Firebase — see the
      type="module" script near the bottom, next to the guestbook logic. ---------------- */
@@ -4272,14 +4375,18 @@ const EXTRA_BG = [['location','Location (Ceremony & Reception card)','locationCa
 /* Firestore rules only allow these doc ids in siteBackgrounds; the Baby Gallery section id is 'gallery3' internally (Design settings use it), so map it */
 const bgDocId = id => id === 'gallery3' ? 'gallery' : id;
 const bgSecId = docId => docId === 'gallery' ? 'gallery3' : docId;
-const DEF_CD = '2026-12-27T10:00';
+const DEF_CD = window.KZEvent.DEFAULT;      // the single default lives in <script id="kz-event-core">
 const $ = id => document.getElementById(id);
 const safeImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s);   // whole string, so nothing can break out of url("...")
 const cleanData = (d) => {          // never trust stored content: coerce to the shapes the page expects
   const o = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
   const t = {}; if (o.t && typeof o.t === 'object' && !Array.isArray(o.t)) for (const k in o.t) if (typeof o.t[k] === 'string') t[k] = o.t[k].slice(0, 2000);
   const out = { t };
-  if (typeof o.cd === 'string' && !isNaN(new Date(o.cd))) out.cd = o.cd;
+  /* the event date: ONE saved value (cd). Legacy shapes are upgraded: values with an offset -> Manila wall-clock; a save that
+     only had the display texts -> rebuilt from them. The duplicate display texts are then dropped (derived from cd now). */
+  const cd = window.KZEvent.normalize(o.cd) || window.KZEvent.fromLegacyText(t.dateText, t.ceremonyTime);
+  if (cd) out.cd = cd;
+  delete t.dateText; delete t.ceremonyTime;
   const names = a => a.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60)).slice(0, 60);
   if (Array.isArray(o.ninong)) out.ninong = names(o.ninong);
   if (Array.isArray(o.ninang)) out.ninang = names(o.ninang);
@@ -4371,7 +4478,7 @@ function cleanStyle(s){            // never trust stored content: only whitelist
 
 /* ---- auto-tag every remaining text on the page so it becomes editable (stable keys: section + tag + position) ---- */
 const autoMeta = {};          // key -> { sec, label, def, ph }
-const SKIP_SEL = '.pc-wrap,#sponsorGrid,#giftGrid,#galleryGrid,#guestbookList,#cdGrid,#faqList,#sponsorPanelName,#rsvpSuccessMsg,#sponsorSuccessMsg,#sponsorError,#rsvpError,#gbStatus,#cdDoneMsg,#heartCounter,#visitorBadge,.dot-nav,.cg-fx,[class*="p4-"],svg,template,script,style,option,select';
+const SKIP_SEL = '[data-event],.pc-wrap,#sponsorGrid,#giftGrid,#galleryGrid,#guestbookList,#cdGrid,#faqList,#sponsorPanelName,#rsvpSuccessMsg,#sponsorSuccessMsg,#sponsorError,#rsvpError,#gbStatus,#cdDoneMsg,#heartCounter,#visitorBadge,.dot-nav,.cg-fx,[class*="p4-"],svg,template,script,style,option,select';
 const KIND = { h1:'Title', h2:'Title', h3:'Heading', h4:'Small heading', h5:'Small heading', p:'Text', label:'Form label', button:'Button', a:'Button', span:'Text', div:'Text', li:'List item', small:'Small text', figcaption:'Caption' };
 function tagText(){
   SECTIONS.forEach(([sid, , elId]) => {
@@ -4581,6 +4688,7 @@ const bgReady = (async () => {
 function applyText(){
   const t = data.t || {};
   document.querySelectorAll('[data-c]').forEach(el => {
+    if (el.hasAttribute('data-event')) return;       // date/time are derived from the central event date, never from stored texts
     if (el.dataset.def === undefined) el.dataset.def = el.textContent;
     const v = t[el.dataset.c];
     el.textContent = (typeof v === 'string' && v.trim()) ? v : el.dataset.def;
@@ -4602,7 +4710,7 @@ function applyMaps(){
     else a.href = a.dataset.def;
   });
 }
-function applyCountdown(){ if (window.__setCountdown) window.__setCountdown(data.cd || DEF_CD); }
+function applyCountdown(){ window.KZEvent.set(data.cd); }          // saved date, or the single default when none is saved
 let lastSp = window.__sponsorSeed || '';
 function sponsorList(){
   if (Array.isArray(data.ninong) || Array.isArray(data.ninang))
@@ -4675,8 +4783,10 @@ function applyAll(){ applyText(); applyMaps(); applyCountdown(); applySponsors()
 
 tagText();   // make every remaining text editable (must run before the first apply)
 /* instant first paint from the last saved texts (images follow when Firestore answers) */
-try { const c = JSON.parse(localStorage.getItem('kz_content_v2') || 'null'); if (c && typeof c === 'object') data = cleanData(c); } catch(e){}
+let hadCache = false;
+try { const c = JSON.parse(localStorage.getItem('kz_content_v2') || 'null'); if (c && typeof c === 'object'){ data = cleanData(c); hadCache = true; } } catch(e){}
 applyAll();
+if (hadCache || !db) window.KZEvent.ready();      // otherwise the date stays hidden until Firestore answers (3.5 s at most)
 
 /* everyone: load saved backgrounds + content in realtime */
 if (db){
@@ -4752,6 +4862,7 @@ if (db){
 
   onSnapshot(collection(db, 'siteContent'), snap => {
     window.__kzContentReady = true;
+    window.KZEvent.ready();
     snap.docChanges().forEach(c => {
       const id = c.doc.id, d = c.doc.data();
       if (id === 'main'){
@@ -4764,7 +4875,7 @@ if (db){
       }
     });
     if (window.__edRefresh) window.__edRefresh();
-  }, err => { window.__kzContentReady = true; console.warn('Content not loaded (check Firestore rules):', err.message); });
+  }, err => { window.__kzContentReady = true; window.KZEvent.ready(); console.warn('Content not loaded (check Firestore rules):', err.message); });
 }
 
 /* invitation card: tap to enlarge */
@@ -4866,8 +4977,8 @@ if (new URLSearchParams(location.search).has('edit')) {
   /* --- tab: Details --- */
   const GROUPS = [
     ['Cover / Gate', [['eventTitle','Pamagat ng event (gate at caption ng cover)']]],
-    ['Petsa at Countdown', [['cd','Petsa at oras ng ceremony (para sa countdown)','datetime'],['dateText','Petsa na ipapakita (auto-fill, pwedeng baguhin)'],['cdHeading','Pamagat sa countdown']]],
-    ['Ceremony (simbahan)', [['churchName','Pangalan ng simbahan'],['ceremonyTime','Oras ng ceremony']]],
+    ['Petsa at Countdown', [['cd','Petsa at oras ng ceremony (para sa countdown)','datetime'],['dateText','Petsa na ipapakita (awtomatiko mula sa petsa sa itaas)','derived'],['cdHeading','Pamagat sa countdown']]],
+    ['Ceremony (simbahan)', [['churchName','Pangalan ng simbahan'],['ceremonyTime','Oras ng ceremony (awtomatiko mula sa oras sa itaas)','derived']]],
     ['Reception', [['receptionName','Pangalan ng venue'],['receptionTime','Oras ng reception']]],
     ['Attire (lalabas sa "Good to know")', [['attire','Attire / dress code']]],
     ['Location at Maps', [['churchAddress','Address ng simbahan','area'],['churchMap','Google Maps link ng simbahan (optional — i-paste ang Share link)','url'],['receptionAddress','Address ng reception','area'],['receptionMap','Google Maps link ng reception (optional)','url']]],
@@ -4881,18 +4992,18 @@ if (new URLSearchParams(location.search).has('edit')) {
       fields.forEach(([k, label, type]) => {
         let inp;
         if (type === 'datetime'){
-          inp = h('input', { type: 'datetime-local', value: data.cd || DEF_CD });
+          inp = h('input', { type: 'datetime-local', value: window.KZEvent.get().iso });
           inp.oninput = () => {
-            data.cd = inp.value || undefined; applyCountdown(); markDirty();
-            const d = new Date(inp.value);
-            if (!isNaN(d)){
-              data.t.dateText = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-              data.t.ceremonyTime = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-              applyText();
-              const a = wrap.querySelector('[data-k="dateText"]'), b = wrap.querySelector('[data-k="ceremonyTime"]');
-              if (a) a.value = data.t.dateText; if (b) b.value = data.t.ceremonyTime;
-            }
+            data.cd = window.KZEvent.normalize(inp.value) || undefined;     // the ONE stored date (Manila time); everything else is derived
+            applyCountdown(); markDirty();
+            const e = window.KZEvent.get(), a = wrap.querySelector('[data-k="dateText"]'), b = wrap.querySelector('[data-k="ceremonyTime"]');
+            if (a) a.value = e.dateText; if (b) b.value = e.timeText;
           };
+          inp.addEventListener('focus', () => scrollToEl(document.querySelector('[data-event="date"]'), true));
+        } else if (type === 'derived'){
+          const e = window.KZEvent.get();
+          inp = h('input', { type: 'text', value: k === 'dateText' ? e.dateText : e.timeText, readonly: 'readonly', title: 'Auto — change “Petsa at oras ng ceremony” above' });
+          inp.style.opacity = '.75';
         } else {
           const isUrl = type === 'url';
           const val = isUrl ? (data.t[k] || '') : (data.t[k] || defText(k));
@@ -4904,7 +5015,7 @@ if (new URLSearchParams(location.search).has('edit')) {
         else { const [aa, box] = styleBar(k); inp.addEventListener('focus', () => scrollToKey(k)); wrap.append(h('div', { class: 'ed-f' }, h('span', { text: label }), h('div', { class: 'ed-r2' }, inp, aa), box)); }
       });
     });
-    wrap.append(h('div', { class: 'ed-note', text: 'Tip: kapag binago mo ang petsa/oras ng countdown, awtomatikong magbabago rin ang "Petsa na ipapakita" at "Oras ng ceremony". Kung walang Maps link, gagawa ng direction link mula sa address.' }));
+    wrap.append(h('div', { class: 'ed-note', text: 'Tip: ang "Petsa at oras ng ceremony" lang ang kailangang palitan — awtomatiko nitong binabago ang countdown, cover, Event Details, calendar at ang "Petsa/Oras na ipapakita". Hiwalay ang RSVP deadline (hindi nagbabago kapag binago ang petsa). Kung walang Maps link, gagawa ng direction link mula sa address.' }));
     return wrap;
   }
 
@@ -5328,8 +5439,9 @@ if (new URLSearchParams(location.search).has('edit')) {
   document.addEventListener('click', e => {
     if (!pickOn || panel.style.display !== 'block' || e.target.closest('#bgEditPanel,#bgEditFab,#bgEditLogin')) return;
     let go = null;
-    const t = e.target.closest('[data-c],[data-ph]');
-    if (t) go = ['text', t.dataset.c || t.dataset.ph];
+    const t = e.target.closest('[data-c],[data-ph]'), evEl = e.target.closest('[data-event]');
+    if (evEl) go = ['text', 'cd'];                       // date/time are derived: jump to the one date field
+    else if (t) go = ['text', t.dataset.c || t.dataset.ph];
     else if (e.target.closest('#galleryGrid .gallery-item,#kzGal .kzg-photo,.cd-photo-inner,.poster-frame')) go = ['photos'];
     else if (e.target.closest('#sponsorGrid')) go = ['sponsors'];
     else if (e.target.closest('#giftGrid')) go = ['gifts'];
@@ -6175,13 +6287,9 @@ body.p4-after #rsvp, body.p4-after #faq, body.p4-after #p4Actions{ display:none 
   var mk = function(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
   var SVG = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; };
 
-  /* ---- track the real event time (Edit Mode can change it) ---- */
-  var start = new Date('2026-12-27T10:00:00+08:00');
-  var origSet = window.__setCountdown;
-  if (typeof origSet === 'function') window.__setCountdown = function(str){
-    var v=String(str), d=new Date(/([zZ]|[+-]\d\d:?\d\d)$/.test(v)?v:v+'+08:00'); if(!isNaN(d)) start=d;
-    return origSet.apply(this, arguments);
-  };
+  /* ---- the real event time = the central event date (Edit Mode can change it) ---- */
+  var start = KZEvent.get().date;
+  KZEvent.onChange(function(ev){ start = ev.date; checkAfter(); });      // calendar links + post-event mode follow it
 
   /* ---- 1. personalised link: ?g=Lola%20Remy ---- */
   try{

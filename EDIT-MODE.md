@@ -43,7 +43,7 @@ Every change shows on the page **instantly** (live preview). Press **💾 Save c
 | 🎨 **Backgrounds** | Background ng bawat section (Fill / Fit height / ✕ ibalik sa original) | auto-save |
 
 Mga tip:
-- **Petsa/oras:** kapag binago ang "Petsa at oras ng ceremony", awtomatikong magbabago ang countdown, ang "Petsa na ipapakita" (pati sa ilalim ng cover), at ang "Oras ng ceremony".
+- **Petsa/oras:** ang "Petsa at oras ng ceremony" ang TANGING lugar na papalitan. Awtomatikong magbabago ang countdown, cover, Event Details, calendar at ang "Petsa/Oras na ipapakita" (read-only na ang mga ito). Hiwalay ang RSVP deadline. Para sa Facebook/Messenger preview, tingnan ang `EVENT-DATE.md`.
 - **Maps:** i-paste ang Google Maps *Share link* sa "Google Maps link". Kung walang link, gagawa ang site ng directions link mula sa address.
 - **Cover picture:** kapag may na-upload, ito ang lalabas sa main page imbes na video. Pindutin ang ✕ para ibalik ang video.
 - Kapag blanko ang isang text field, ibabalik sa orihinal na text.
