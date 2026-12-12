@@ -3564,6 +3564,7 @@ html,body{background-image:none!important}
     collection, serverTimestamp,
     addDoc, getDocs, query, orderBy, limit, where, getCountFromServer, Timestamp
   } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-functions.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB_3LrOapDFj3lfc0LgvI_kzd8ctCPEBu4",
@@ -3769,6 +3770,9 @@ html,body{background-image:none!important}
 
   if (guestbookForm && guestbookList) {
     const gbCol = collection(db, 'guestbook');
+    // Wishes are validated + moderated on the server (Cloud Function) BEFORE they are saved; the page cannot write to 'guestbook' itself.
+    const submitWishFn = httpsCallable(getFunctions(app, 'asia-southeast1'), 'submitWish');
+    const GB_WARNING = 'Your message contains inappropriate words. Please edit your message and try again.';
     let lastDocs = [];
     let lastPostAt = 0;
 
@@ -4039,17 +4043,25 @@ html,body{background-image:none!important}
       const submitBtn = guestbookForm.querySelector('.submit-btn');
       gbBusy = true; gbSig = sig; gbSigAt = Date.now();
       submitBtn.disabled = true; submitBtn.classList.add('is-sending');
-      // Mirror of the guestbook rules in firestore.rules: keys = name, message, category, createdAt (server time).
-      // Strings are cut by code points (not UTF-16 units) so an emoji is never split in half at the limit.
+      // The server re-checks every rule (length, category, moderation). Strings are cut by code points so an emoji is never split.
       const cut = (str, n) => Array.from(str).slice(0, n).join('');
-      const payload = { name: cut(name, 60), message: cut(message, 500), category, createdAt: serverTimestamp() };
+      const payload = { name: cut(name, 60), message: cut(message, 500), category };
       try {
-        // addDoc() only resolves once the SERVER has accepted the wish, so "posted" below is always real.
-        // On a slow/offline connection the SDK keeps the write queued and still sends it later, so we must NOT call it
-        // "failed" after a timeout (the visitor would send it again and it would be posted twice): tell them it is still sending.
+        // The callable only resolves once the SERVER has moderated AND saved the wish, so "posted" below is always real.
         const slowNote = setTimeout(() => say('Slow connection: your wish is still being sent. Please do not send it again.'), 15000);
-        let ref;
-        try { ref = await addDoc(gbCol, payload); } finally { clearTimeout(slowNote); }
+        let out;
+        try { out = (await submitWishFn(payload)).data; } finally { clearTimeout(slowNote); }
+        if (!out || !out.ok) {
+          gbSig = ''; gbSigAt = 0;                                // nothing was saved: the visitor may edit and try again (text is left untouched)
+          if (out && out.code === 'inappropriate') {
+            say(GB_WARNING, true);
+            (out.field === 'name' ? nameInput : msgInput).focus();
+          } else {
+            say('Please check your name, message and type of wish, then try again.', true);
+          }
+          return;
+        }
+        const ref = { id: out.id };
         lastPostAt = Date.now();
         guestbookList.scrollTo({ top: 0, behavior: gbReduce ? 'auto' : 'smooth' });   // bring the new wish into view
         guestbookForm.reset();
@@ -4060,7 +4072,7 @@ html,body{background-image:none!important}
       } catch (err) {
         // the REAL reason, for the browser console (F12): e.g. permission-denied, unavailable, failed-precondition, invalid-argument
         console.error('[Guestbook] Failed to save wish | code:', err && err.code, '| message:', err && err.message, '| payload keys:', Object.keys(payload), err);
-        const code = err && err.code;
+        const code = String((err && err.code) || '').replace('functions/', '');
         gbSig = ''; gbSigAt = 0;                                  // the wish was NOT saved, so the visitor may try again
         say(code === 'permission-denied' ? "Couldn't post your message: the server did not accept it. Please try again later."
           : (code === 'unavailable' || code === 'timeout') ? "Couldn't reach the server. Please check your connection and try again."
