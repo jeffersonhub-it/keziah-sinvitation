@@ -50,12 +50,24 @@ service cloud.firestore {
     }
 
     // ---- Guestbook / "Wishes for Keziah" ----
-    // Wishes are written ONLY by the Cloud Function "submitWish" (functions/index.js), which validates and
-    // moderates name + message BEFORE saving. The Admin SDK bypasses these rules; browsers cannot create
-    // wishes directly, so the moderation cannot be skipped. Anyone can read. Only the owner can delete (Edit Mode).
+    // Visitors (no login needed) can only CREATE a wish with exactly these fields:
+    //   name (1-60 chars), message (2-500 chars), category (one of 3 options), createdAt (server time).
+    // Anyone can read. Visitors cannot update or delete; only the owner can delete (Edit Mode).
     match /guestbook/{entryId} {
       allow read: if true;
-      allow create: if false;
+      allow create: if request.resource.data.keys().hasOnly(['name','message','category','createdAt'])
+                    && request.resource.data.keys().hasAll(['name','message','category','createdAt'])
+                    && request.resource.data.name is string
+                    && request.resource.data.message is string
+                    && request.resource.data.category is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 60
+                    && request.resource.data.name.matches('[\\s\\S]*\\S[\\s\\S]*')        // not just spaces
+                    && request.resource.data.message.size() > 1
+                    && request.resource.data.message.size() <= 500
+                    && request.resource.data.message.matches('[\\s\\S]*\\S[\\s\\S]*')     // not just spaces / blank lines
+                    && request.resource.data.category in ['Sweet Wishes', 'Prayers & Blessings', 'Messages for Keziah']
+                    && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isOwner();
     }
