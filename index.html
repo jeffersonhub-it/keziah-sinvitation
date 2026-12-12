@@ -4246,7 +4246,7 @@ html,body{background-image:none!important}
      collection "siteContent"      -> doc "main" (texts + lists), docs "img_<key>" (photos)
    Saving requires logging in with the owner account (Firebase Authentication) - see EDIT-MODE.md. */
 import { getApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy, where, Timestamp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 const SECTIONS = [['gate','Gate (envelope)','entryGate'],['hero','Video','hero'],['gallery3','Baby Gallery','kzGal'],['countdown','Countdown','countdown'],['details','Event Details','details'],['dresscode','Dress Code Guide','dresscode'],['invitecard','Invitation Card','inviteCardSec'],['sponsors','Sponsors','sponsors'],['gifts','Gifts','gifts'],['guestbook','Guestbook','guestbook'],['thankyou','Thank You','thankyou']];
 const EXTRA_BG = [['location','Location (Ceremony & Reception card)','locationCard']];   // not in SECTIONS, so Design/Texts tabs are untouched
 /* Firestore rules only allow these doc ids in siteBackgrounds; the Baby Gallery section id is 'gallery3' internally (Design settings use it), so map it */
@@ -4461,10 +4461,103 @@ let db = null; try { db = getFirestore(getApp()); } catch(e){ console.warn(e); }
 /* ---------------------------- apply to the page ---------------------------- */
 function applyBg(id, d){
   const sec = SECTIONS.concat(EXTRA_BG).find(x => x[0] === id); const el = sec && $(sec[2]); if (!el) return;
-  if (!d || !safeImg(d.img)){ el.removeAttribute('data-custom-bg'); el.style.removeProperty('--bg'); el.style.removeProperty('--bgc'); return; }
-  el.style.setProperty('--bg', 'url("' + d.img + '")'); el.style.setProperty('--bgc', /^rgb\(\d+,\d+,\d+\)$/.test(d.color || '') ? d.color : 'transparent');
-  el.setAttribute('data-custom-bg', d.fit === 'fit' ? 'fit' : 'fill');
+  if (!d || !safeImg(d.img)){ el.removeAttribute('data-custom-bg'); el.style.removeProperty('--bg'); el.style.removeProperty('--bgc'); el.__bgSrc = null; return; }
+  paintBg(id, d.img, d.fit, d.color);
 }
+/* the DOM part of applyBg(): src is a validated data: URL OR a blob: URL that this page created itself.
+   Skips the write when nothing changed, so an unchanged background is never repainted (no flicker). */
+function paintBg(id, src, fit, color){
+  const sec = SECTIONS.concat(EXTRA_BG).find(x => x[0] === id); const el = sec && $(sec[2]); if (!el) return;
+  const bgc = /^rgb\(\d+,\d+,\d+\)$/.test(color || '') ? color : 'transparent', mode = fit === 'fit' ? 'fit' : 'fill';
+  if (el.__bgSrc === src && el.__bgc === bgc && el.getAttribute('data-custom-bg') === mode) return;
+  el.style.setProperty('--bg', 'url("' + src + '")'); el.style.setProperty('--bgc', bgc);
+  el.setAttribute('data-custom-bg', mode);
+  el.__bgSrc = src; el.__bgc = bgc;
+}
+
+/* ---------------- Background cache (IndexedDB) ----------------
+   Backgrounds are big base64 strings inside Firestore docs. After the first visit each one is kept in IndexedDB
+   as a Blob and shown at once on the next visit (before Firebase answers). Firebase then only sends backgrounds
+   that changed since the cached copy (see startBgListener). Falls back to the old behaviour if IndexedDB is unavailable. */
+const BG_DB = 'kz_bg_cache', BG_STORE = 'bgs', BG_FULL_EVERY = 24 * 3600 * 1000;
+const bgMem = new Map();                    // section id -> { id, sig, ms, fit, color, blob|img, url }
+let bgIdb = null, bgMeta = { fullAt: 0 };
+const bgTok = {};                           // latest paint request per section (stops stale async paints)
+const tsMs = t => (t && typeof t.toMillis === 'function') ? t.toMillis() : 0;
+function bgOpen(){
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done){ done = true; res(v); } };
+    try {
+      if (!window.indexedDB) return fin(null);
+      const rq = indexedDB.open(BG_DB, 1);
+      rq.onupgradeneeded = () => { try { rq.result.createObjectStore(BG_STORE, { keyPath: 'id' }); } catch(e){} };
+      rq.onsuccess = () => fin(rq.result); rq.onerror = rq.onblocked = () => fin(null);
+    } catch(e){ fin(null); }
+    setTimeout(() => fin(null), 1200);      // never let a stuck IndexedDB hold the page back
+  });
+}
+function bgIdbAll(){
+  return new Promise(res => {
+    if (!bgIdb) return res([]);
+    try { const rq = bgIdb.transaction(BG_STORE, 'readonly').objectStore(BG_STORE).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); }
+    catch(e){ res([]); }
+  });
+}
+function bgIdbPut(rec){
+  if (!bgIdb) return;
+  const put = r => { try { bgIdb.transaction(BG_STORE, 'readwrite').objectStore(BG_STORE).put(r); return true; } catch(e){ return false; } };
+  if (!put(rec) && rec.blob && rec.dataUrl) put({ ...rec, blob: null, img: rec.dataUrl });   // old Safari that cannot store a Blob: keep the string
+}
+function bgIdbDel(id){ if (!bgIdb) return; try { bgIdb.transaction(BG_STORE, 'readwrite').objectStore(BG_STORE).delete(id); } catch(e){} }
+function dataUrlToBlob(s){
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,/.exec(s); if (!m) return null;
+  const bin = atob(s.slice(m[0].length)), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Blob([u8], { type: m[1] });
+}
+function bgUrl(rec){                         // blob: URL created once per record, reused for every repaint
+  if (rec.url) return rec.url;
+  if (rec.blob instanceof Blob) { try { rec.url = URL.createObjectURL(rec.blob); return rec.url; } catch(e){} }
+  return safeImg(rec.img) ? rec.img : null;
+}
+async function bgShow(id, rec){              // decode off-screen first, then swap in one step: no blank frame, no flicker
+  const url = bgUrl(rec); if (!url) return;
+  const tok = bgTok[id] = (bgTok[id] || 0) + 1;
+  try { const im = new Image(); im.src = url; if (im.decode) await Promise.race([im.decode(), new Promise(r => setTimeout(r, 1500))]); } catch(e){}
+  if (bgTok[id] !== tok) return;
+  paintBg(id, url, rec.fit, rec.color);
+}
+function bgForget(id){
+  const r = bgMem.get(id); if (r && r.url && r.blob) { try { URL.revokeObjectURL(r.url); } catch(e){} }
+  bgMem.delete(id); bgIdbDel(id); bgTok[id] = (bgTok[id] || 0) + 1;
+}
+function bgSync(id, d){                      // a document arrived from Firebase
+  if (!d || !safeImg(d.img)){ bgForget(id); applyBg(id, null); return; }
+  const fit = d.fit === 'fit' ? 'fit' : 'fill', color = /^rgb\(\d+,\d+,\d+\)$/.test(d.color || '') ? d.color : '', ms = tsMs(d.updatedAt);
+  const sig = ms + '|' + d.img.length + '|' + fit + '|' + color, cur = bgMem.get(id);
+  if (cur && cur.sig === sig){                // identical to the cached copy: no download-to-blob, no decode, no repaint
+    const sec = SECTIONS.concat(EXTRA_BG).find(x => x[0] === id), el = sec && $(sec[2]);
+    if (el && !el.__bgSrc) bgShow(id, cur);
+    return;
+  }
+  let blob = null; try { blob = dataUrlToBlob(d.img); } catch(e){}
+  if (cur && cur.url && cur.blob) { const old = cur.url; setTimeout(() => { try { URL.revokeObjectURL(old); } catch(e){} }, 3000); }
+  const rec = { id, sig, ms, fit, color, blob: blob, img: blob ? null : d.img };
+  bgMem.set(id, rec);
+  bgIdbPut({ id, sig, ms, fit, color, blob, img: blob ? null : d.img, dataUrl: blob ? d.img : null });
+  bgShow(id, rec);
+}
+/* 1) open IndexedDB + paint every cached background immediately (before Firebase answers) */
+const bgReady = (async () => {
+  bgIdb = await bgOpen();
+  const all = await bgIdbAll();
+  all.forEach(r => {
+    if (r.id === '__meta'){ bgMeta = r; return; }
+    if (r && typeof r.id === 'string' && SECTIONS.concat(EXTRA_BG).some(x => x[0] === r.id) && (r.blob instanceof Blob || safeImg(r.img))) bgMem.set(r.id, r);
+  });
+  bgMem.forEach((r, id) => bgShow(id, r));
+})().catch(() => {});
+
 function applyText(){
   const t = data.t || {};
   document.querySelectorAll('[data-c]').forEach(el => {
@@ -4567,10 +4660,34 @@ applyAll();
 
 /* everyone: load saved backgrounds + content in realtime */
 if (db){
-  onSnapshot(collection(db, 'siteBackgrounds'), snap => {
-    snap.docChanges().forEach(c => { const sid = bgSecId(c.doc.id); cache[sid] = c.doc.data(); applyBg(sid, c.doc.data()); });
-    if (window.__bgRefresh) window.__bgRefresh();
-  }, err => console.warn('Backgrounds not loaded (check Firestore rules):', err.message));
+  /* ONE listener for siteBackgrounds (same as before). Returning visitors with a cached copy only ask Firebase for
+     backgrounds newer than the cache, so unchanged images are not downloaded again. The owner (?edit), first-time
+     visitors and a cache older than 24 h use the full collection, which also removes backgrounds deleted meanwhile. */
+  const startBgListener = () => {
+    const col = collection(db, 'siteBackgrounds');
+    const maxMs = Math.max(0, ...[...bgMem.values()].map(r => r.ms || 0));
+    const full = IS_EDIT || !bgIdb || bgMem.size === 0 || (Date.now() - (bgMeta.fullAt || 0)) > BG_FULL_EVERY;
+    const q = full ? col : query(col, where('updatedAt', '>', Timestamp.fromMillis(Math.max(0, maxMs - 60000))));
+    let first = true;
+    onSnapshot(q, snap => {
+      snap.docChanges().forEach(c => {
+        const sid = bgSecId(c.doc.id);
+        if (c.type === 'removed'){ delete cache[sid]; bgForget(sid); applyBg(sid, null); return; }
+        const d = c.doc.data(); if (IS_EDIT) cache[sid] = d;
+        bgSync(sid, d);
+      });
+      if (first){
+        first = false;
+        if (full){                              // full list: drop cached backgrounds that no longer exist online
+          const live = new Set(snap.docs.map(x => bgSecId(x.id)));
+          [...bgMem.keys()].forEach(id => { if (!live.has(id)){ bgForget(id); applyBg(id, null); } });
+          bgMeta = { id: '__meta', fullAt: Date.now() }; bgIdbPut(bgMeta);
+        }
+      }
+      if (window.__bgRefresh) window.__bgRefresh();
+    }, err => console.warn('Backgrounds not loaded (check Firestore rules):', err.message));
+  };
+  Promise.race([bgReady, new Promise(r => setTimeout(r, 1500))]).then(startBgListener);
 
   onSnapshot(collection(db, 'siteContent'), snap => {
     window.__kzContentReady = true;
